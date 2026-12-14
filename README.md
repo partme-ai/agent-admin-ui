@@ -29,6 +29,8 @@ Open any entry independently, or compare the four host layouts side by side:
 
 | Surface | URL |
 | --- | --- |
+| Product page | `http://127.0.0.1:5188/welcome.html` |
+| Local sign-in | `http://127.0.0.1:5188/sign-in.html` |
 | Web | `http://127.0.0.1:5188/web/index.html#/w/demo/home` |
 | Desktop | `http://127.0.0.1:5188/desktop/index.html#/w/demo/home` |
 | Pad | `http://127.0.0.1:5188/tablet/index.html#/w/demo/home` |

@@ -7,18 +7,17 @@ import {resolvePage,selectionFromPath} from './state';
 import {initialProduct,audit,type ProductState} from './product_state';
 import {useSystemTheme} from './system_theme_provider';
 import {resolveConsoleHost,resolveConsoleDevice} from './shell_layout';
-import {readSystemBrand,writeSystemBrand,systemBrandKey,type SystemBrand} from './system_brand';
+import type {SystemBrand} from './system_brand';
+import {useSystemBrand} from './useSystemBrand';
+import {useUiLanguage} from './UiLanguageProvider';
 type NavigationGuard=(proceed:()=>void)=>void;
 type Context=ReturnType<typeof useSystemTheme>&{branding:SystemBrand;brandingError:string;saveBranding:(value:SystemBrand)=>boolean;setNavigationGuard:(guard:NavigationGuard|null)=>void;product:ProductState;setProduct:React.Dispatch<React.SetStateAction<ProductState>>;store:Store;setStore:React.Dispatch<React.SetStateAction<Store>>;page:string;go:(page:string,id?:string)=>void;selected:string;host:Host;setHost:(h:Host)=>void;device:Device;theme:'light'|'dark';setTheme:(t:'light'|'dark')=>void;scenario:string;setScenario:(s:string)=>void;notify:(s:string)=>void;confirm:(title:string,body:string,action:()=>void)=>void};
 const Ctx=createContext<Context|null>(null);
 export const useConsole=()=>{const c=useContext(Ctx);if(!c)throw new Error('Console context missing');return c;};
 export function ConsoleProvider({children}:{children:ReactNode}){
  const systemTheme=useSystemTheme();
- const [initialBrand]=useState(()=>readSystemBrand(localStorage));
- const [branding,setBranding]=useState(initialBrand.settings),[brandingError,setBrandingError]=useState(initialBrand.error||'');
- const saveBranding=useCallback((value:SystemBrand)=>{try{writeSystemBrand(localStorage,value);const saved=readSystemBrand(localStorage);if(saved.error)throw Error(saved.error);setBranding(saved.settings);setBrandingError('');return true;}catch(e){setBrandingError(`系统标识未能保存：${(e as Error).message}。当前标识和草稿已保留。`);return false;}},[]);
- useEffect(()=>{document.title=`${branding.name} · 智能控制台`;},[branding.name]);
- useEffect(()=>{const changed=(event:StorageEvent)=>{if(event.key!==systemBrandKey)return;const next=readSystemBrand(localStorage);setBrandingError(next.error||'');if(!next.error)setBranding(next.settings);};addEventListener('storage',changed);return()=>removeEventListener('storage',changed);},[]);
+ const {preference,t}=useUiLanguage();
+ const {branding,brandingError,saveBranding}=useSystemBrand(t('智能体管理控制台'));
  const query=new URLSearchParams(location.search);
  const lockedHost=document.documentElement.dataset.consoleHost||null;
  const device=resolveConsoleDevice(query.get('device'),innerWidth,lockedHost) as Device;
@@ -39,5 +38,6 @@ export function ConsoleProvider({children}:{children:ReactNode}){
  }
  function go(id:string,item=''){const proceed=()=>performGo(id,item);if(navigationGuard.current)navigationGuard.current(proceed);else proceed();}
  useEffect(()=>{const change=()=>{const nextHash=location.hash;const apply=()=>{lastHash.current=nextHash;setPage(resolvePage(nextHash.slice(1)));setSelected(selectionFromPath(nextHash));};if(nextHash!==lastHash.current&&navigationGuard.current){history.replaceState(null,'',location.pathname+location.search+lastHash.current);navigationGuard.current(()=>{history.replaceState(null,'',location.pathname+location.search+nextHash);apply();});}else apply();};addEventListener('hashchange',change);return()=>removeEventListener('hashchange',change);},[]);
- return <Ctx.Provider value={{...systemTheme,branding,brandingError,saveBranding,product,setProduct,setNavigationGuard,store,setStore,page,go,selected,host,setHost,device,scenario,setScenario,notify:s=>message.info(s),confirm:(title,body,action)=>modal.confirm({title,content:body,okText:'确认',cancelText:'取消',onOk:action})}}>{children}</Ctx.Provider>;
+ useEffect(()=>{setStore(s=>s.preferences.language===preference?s:{...s,preferences:{...s.preferences,language:preference}});},[preference,store.preferences.language]);
+ return <Ctx.Provider value={{...systemTheme,branding,brandingError,saveBranding,product,setProduct,setNavigationGuard,store,setStore,page,go,selected,host,setHost,device,scenario,setScenario,notify:s=>message.info(s),confirm:(title,body,action)=>modal.confirm({title,content:body,okText:t('确认'),cancelText:t('取消'),onOk:action})}}>{children}</Ctx.Provider>;
 }

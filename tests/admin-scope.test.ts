@@ -1,3 +1,4 @@
+import {workbenchMetrics} from '../src/workbench.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
@@ -39,4 +40,28 @@ test('关联检查包含知识、技能与记忆时仍返回统一检查结果',
  const store=initialStore(),p=initialProduct(),agent=store.agents[0];
  const run=simulateAgentTurn(agent,'检查关联资源，并说明本轮采用的知识、技能和记忆。',{store,skills:p.skills,host:'web',station:p.station});
  assert.equal(run.blocked,false);assert.match(run.text,/关联检查完成/);assert.match(run.text,/模型.*知识.*技能.*独立记忆/);
+});
+
+test('主页指标只统计当前工作空间的智能体、模型连接、知识文档和知识库',()=>{
+ const store=initialStore();
+ const metrics=workbenchMetrics(store);
+ assert.deepEqual(metrics.map(m=>[m.title,m.value,m.page]),[
+  ['智能体',store.agents.length,'03'],['模型连接',store.connections.length,'06'],
+  ['知识文档',store.docs.length,'08'],['知识库',store.knowledge.length,'08']
+ ]);
+ for(const m of metrics)assert.equal(m.samples.at(-1),m.value);
+});
+
+test('管理端和公开页文案不引导前往已删除的硬件模块',()=>{
+ for(const path of ['pages/TerminalInterconnect.tsx','pages/MemberManagement.tsx','pages/RemoteAccess.tsx','pages/SharedSpaceJoin.tsx','pages/ProductAnalytics.tsx','public_app.tsx','i18n/en.ts']){
+  assert.doesNotMatch(readFileSync('src/'+path,'utf8'),/设备\(Bot\)|设备广场|设备对比|绑定设备|设备操作审批|设备与任务|机器人绑定|固件更新|机器人控制中心|和Bot配置|或“机器人”/,path);
+ }
+});
+
+test('资源分类里的快捷入口只指向保留的业务页面',()=>{
+ const source=readFileSync(new URL('../src/pages/ResourceCenter.tsx',import.meta.url),'utf8');
+ const targets=Array.from(source.matchAll(/\[['"](\d{2})['"],['"][^'"]+['"]\]/g),match=>match[1]);
+ assert.ok(targets.includes('08')&&targets.includes('22'));
+ assert.deepEqual(targets.filter(id=>!pages.some(page=>page.id===id)),[]);
+ assert.doesNotMatch(source,/形象与表情|通讯录与呼叫/);
 });

@@ -1,4 +1,28 @@
 /* 只覆盖控制台主题角色；机器人 Canvas / SVG 的资源颜色保持独立。 */
+/* 从同一主色衍生图表和环境光。所有风格及其预览共用，灰阶主题保留零彩度。 */
+:root[data-system-theme] {
+  --chart-2:var(--border-hover);
+  --chart-3:color-mix(in srgb,var(--accent) 68%,var(--text));
+  --chart-4:color-mix(in srgb,var(--accent) 74%,var(--surface));
+  --ice:var(--chart-2);
+  --iris:var(--chart-4);
+  --beam:color-mix(in srgb,var(--accent) 62%,var(--text));
+  --chart-lightness:.51;
+  --glint-opacity:86%;
+}
+:root[data-system-theme][data-theme=dark] {
+  --chart-lightness:.74;
+  --glint-opacity:15%;
+}
+@supports (color:oklch(from currentColor l c h)) {
+  :root[data-system-theme] {
+    --chart-2:oklch(from var(--accent) var(--chart-lightness) min(c * 1.25,.15) calc(h - 92));
+    --chart-3:oklch(from var(--accent) var(--chart-lightness) min(c * 1.25,.15) calc(h - 180));
+    --chart-4:oklch(from var(--accent) var(--chart-lightness) min(c * 1.25,.15) calc(h + 85));
+    --ice:oklch(from var(--accent) .76 min(c,.16) calc(h - 48));
+    --iris:oklch(from var(--accent) .72 min(c,.17) calc(h + 48));
+  }
+}
 :root[data-system-theme] .buddy-shell .topbar{background:var(--topbar-surface,var(--bg))}
 :root[data-system-theme]:not([data-system-theme=default]) .buddy-shell .account .account-avatar{background:var(--soft);color:var(--accent);border-color:var(--line)}
 

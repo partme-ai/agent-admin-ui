@@ -1,0 +1,107 @@
+/* 全局材质由 console_styles.css 与 glass_console.css 提供。这里只处理管理端业务装饰。 */
+:root {--selection-fill:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+:root[data-theme=dark] {--selection-fill:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.buddy-shell .provider-list-item[aria-pressed=true],.kb-index-card.is-checked {
+  background:var(--selection-fill);
+  border-color:color-mix(in srgb,var(--accent) 74%,var(--line));
+}
+.kb-editor-sidebar .ant-menu {--kb-accent-bg:var(--selection-fill)}
+
+.buddy-shell :is(.kw-library-card,.market-card,.home-agent-card) {
+  --tone:var(--tint,var(--tile-tone,var(--accent)));
+  --wash:color-mix(in srgb,var(--tone) 10%,var(--surface));
+}
+.home-workbench .overview-tile{--tint:var(--tone);overflow:hidden}
+.home-agent-card[data-published] .quiet-tag {
+  --state:var(--status-warning);
+  background:color-mix(in srgb,var(--state) 12%,var(--surface));
+  color:color-mix(in srgb,var(--state) 42%,var(--text));
+}
+.home-agent-card[data-published=true] .quiet-tag {--state:var(--status-success)}
+
+.buddy-shell .guide-checklist-row:not(.guide-status-done) .guide-step-index,
+.buddy-shell .provider-list-item[aria-pressed=true] .provider-mark,
+.buddy-shell .provider-detail-heading .provider-mark {
+  background:var(--selection-fill);
+  color:var(--accent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+.buddy-shell .provider-list-item[aria-pressed=true] {
+  box-shadow:inset 3px 0 var(--accent);
+}
+
+.buddy-shell .kw-library-icon {
+  color:var(--tone);
+  background:var(--wash);
+  box-shadow:0 0 0 4px var(--wash);
+  border-radius:5px;
+}
+.buddy-shell :is(.home-agent-card .card-bottom,.kw-card-footer) {
+  border-color:color-mix(in srgb,var(--tone) 15%,var(--line));
+}
+.buddy-shell :is(.home-agent-card .card-bottom,.home-agent-heading) .ant-btn-text:not(:disabled) {
+  color:color-mix(in srgb,var(--accent) 78%,var(--text));
+}
+/* 在原有数字和标签的留白处绘制，不改变卡片与配置栏的尺寸。 */
+.home-workbench .setup-count {position:relative;font-variant-numeric:tabular-nums}
+.home-workbench .setup-track {
+  position:absolute;
+  inset:calc(100% + 2px) 0 auto;
+  display:flex;
+  gap:3px;
+}
+.setup-track i {
+  flex:1;
+  height:3px;
+  border-radius:3px;
+  background:color-mix(in srgb,var(--muted) 26%,transparent);
+}
+.setup-track [data-status=done] {background:var(--status-success)}
+.setup-track [data-status=skipped] {background:var(--status-warning)}
+
+.buddy-shell .home-workbench .home-agent-card .card-description {
+  color:color-mix(in srgb,var(--muted) 72%,var(--text));
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .home-workbench .card-bottom .anticon-arrow-right {transition:transform .2s ease}
+  .home-workbench .card-bottom button:hover .anticon-arrow-right {transform:translateX(2px)}
+}
+
+.buddy-shell .market-card .market-portrait {
+  background:radial-gradient(ellipse at 28% 20%,var(--surface),var(--wash) 56%,color-mix(in srgb,var(--tone) 24%,var(--surface)));
+  color:var(--tone);
+}
+.market-card .market-portrait::before {
+  content:"";position:absolute;inset:0;
+  background:repeating-radial-gradient(circle at center,transparent 0 9px,currentColor 10px,transparent 11px);
+  opacity:.18;pointer-events:none;
+}
+.market-portrait .tile-icon {position:relative}
+.buddy-shell .market-card :is(.market-traits,.market-capabilities)>span {
+  background:var(--wash);color:color-mix(in srgb,var(--tone) 52%,var(--text));
+  border-color:color-mix(in srgb,var(--tone) 20%,var(--line));
+}
+.buddy-shell .kw-library-card .kw-library-icon {
+  box-shadow:0 0 0 3px var(--wash);
+}
+.kw-cover-art {
+  position:absolute;inset-inline-end:6%;top:29%;
+  width:24%;height:42%;pointer-events:none;
+  fill:var(--tone);stroke:var(--tone);stroke-width:1.5;
+  fill-opacity:.05;stroke-opacity:.2;
+}
+
+:root[data-console-style=minimal] .market-portrait::before {display:none}
+:root[data-console-style=minimal] .buddy-shell .market-card .market-portrait{background:var(--wash)}
+:root[data-console-style=tech] .kw-cover-art {stroke-opacity:.38;fill-opacity:.08}
+:root[data-console-style=tech] .buddy-shell .market-card .market-portrait {
+  background:radial-gradient(circle,var(--trace) 1px,transparent 1.2px) 0 0/15px 15px,var(--admin-panel);
+}
+:root[data-console-style=frosted] .buddy-shell .provider-list-item[aria-pressed=true] {
+  box-shadow:inset 3px 0 var(--accent),inset 0 1px var(--glass-glint);
+}
+@media (hover:hover) and (pointer:fine) {
+  .buddy-shell.glass-console .page-content :is(.kw-library-card,.market-card):hover {
+    border-color:var(--admin-hover-edge);
+  }
+}

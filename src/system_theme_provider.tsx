@@ -5,7 +5,8 @@ import './theme_transition.css';
 import {createContext,useContext,useState,useEffect,useCallback,useMemo,useRef,useLayoutEffect,type ReactNode} from 'react';
 import {ConfigProvider,theme as antTheme} from 'antd';
 import {systemThemeConfig,resolveThemeColors,navigationThemeConfig,sidebarIsDark,themeVariablesFromToken} from './antd_theme';
-import zhCN from 'antd/locale/zh_CN';
+import './console_styles.css';
+import {resolveConsoleStyle,type ConsoleStyle} from './console_style';
 import {buildSystemTheme,systemThemeAppearance,defaultSystemTheme,parseSystemTheme,readSystemTheme,writeSystemTheme,resolveSystemMode,systemThemeKey,type SystemThemeSettings,type SystemThemeMode} from './system_theme';
 import {readQuickThemeIds,writeQuickThemeIds,quickThemeStorageKey} from './theme_quick_settings';
 import {resolveThemeLayout} from './theme_layout';
@@ -38,7 +39,7 @@ export function SystemThemeProvider({children}:{children:ReactNode}){
  const mode=resolveSystemMode(modeOverride||active.mode,systemDark),colors=useMemo(()=>buildSystemTheme(active,mode),[active,mode]);
  const previewSystemTheme=useCallback((next:SystemThemeSettings)=>{setModeOverride(null);setPreview(parseSystemTheme(JSON.stringify(next)));},[]);
  const clearSystemThemePreview=useCallback(()=>{setPreview(null);setModeOverride(null);},[]);
- const applySystemTheme=useCallback((next:SystemThemeSettings)=>{try{const value=parseSystemTheme(JSON.stringify(next));writeSystemTheme(localStorage,value);setSaved(value);setPreview(null);setModeOverride(null);setError('');return true;}catch(e){setError(`主题未能保存：${(e as Error).message}。已有主题和机器人配置保持原样。`);return false;}},[]);
+ const applySystemTheme=useCallback((next:SystemThemeSettings)=>{try{const value=parseSystemTheme(JSON.stringify(next));writeSystemTheme(localStorage,value);setSaved(value);setPreview(null);setModeOverride(null);setError('');return true;}catch(e){setError(`主题未能保存：${(e as Error).message}。已有主题和智能体配置保持原样。`);return false;}},[]);
  const setThemeMode=useCallback((next:SystemThemeMode)=>{transition.run(()=>{applySystemTheme({...saved,mode:next});},next!==saved.mode);},[saved,applySystemTheme,transition]);
  const setTheme=useCallback((next:'light'|'dark')=>transition.run(()=>setModeOverride(next)),[transition]);
  const device=resolveConsoleDevice(new URLSearchParams(location.search).get('device'),innerWidth,document.documentElement.dataset.consoleHost||null);
@@ -48,20 +49,21 @@ export function SystemThemeProvider({children}:{children:ReactNode}){
  const resolved=useMemo(()=>resolveThemeColors(active,mode,device),[active,mode,device]);
  const navigationConfig=useMemo(()=>navigationThemeConfig(resolved,mode,device,'sidebar',systemThemeAppearance(active)),[resolved,mode,device,active]);
  const drawerNavigationConfig=useMemo(()=>navigationThemeConfig(resolved,mode,device,'drawer',systemThemeAppearance(active)),[resolved,mode,device,active]);
- return <Context.Provider value={{quickThemeIds,quickThemesError,setQuickTheme,setQuickThemes,savedSystemTheme:saved,activeSystemTheme:active,theme:mode,systemDark,themeStorageError:error,navigationConfig,drawerNavigationConfig,navigationMode:sidebarIsDark(resolved)?'dark':'light',previewSystemTheme,clearSystemThemePreview,applySystemTheme,setThemeMode,setTheme,transitionSystemTheme}}><ConfigProvider componentSize="middle" direction={resolveThemeLayout(active.quick_layout).direction} locale={zhCN} button={{autoInsertSpace:false}} theme={config}><ThemeTokenBridge palette={colors} mode={mode} preset={active.preset_id} customized={systemThemeAppearance(active)} direction={resolveThemeLayout(active.quick_layout).direction}/>{children}</ConfigProvider></Context.Provider>;
+ return <Context.Provider value={{quickThemeIds,quickThemesError,setQuickTheme,setQuickThemes,savedSystemTheme:saved,activeSystemTheme:active,theme:mode,systemDark,themeStorageError:error,navigationConfig,drawerNavigationConfig,navigationMode:sidebarIsDark(resolved)?'dark':'light',previewSystemTheme,clearSystemThemePreview,applySystemTheme,setThemeMode,setTheme,transitionSystemTheme}}><ConfigProvider componentSize="medium" direction={resolveThemeLayout(active.quick_layout).direction} button={{autoInsertSpace:false}} theme={config}><ThemeTokenBridge visualStyle={resolveConsoleStyle(active.visual_style).id} palette={colors} mode={mode} preset={active.preset_id} customized={systemThemeAppearance(active)} direction={resolveThemeLayout(active.quick_layout).direction}/>{children}</ConfigProvider></Context.Provider>;
 }
 /** 读取 Provider 解析后的 Token，将相同主题应用到自有外壳。 */
-function ThemeTokenBridge({palette,mode,preset,customized,direction}:{customized?:import('./theme_customization').ThemeAppearance;palette:ReturnType<typeof buildSystemTheme>;mode:'light'|'dark';preset:string;direction:'ltr'|'rtl'}){
+function ThemeTokenBridge({palette,mode,preset,customized,direction,visualStyle}:{visualStyle:ConsoleStyle;direction:'ltr'|'rtl';customized?:import('./theme_customization').ThemeAppearance;palette:ReturnType<typeof buildSystemTheme>;mode:'light'|'dark';preset:string}){
  const {token}=antTheme.useToken();
  useLayoutEffect(()=>{
-  const root=document.documentElement,vars=themeVariablesFromToken(token,palette);
-  root.dataset.theme=mode;root.dataset.systemTheme=preset;root.dir=direction;
+  const root=document.documentElement,vars=themeVariablesFromToken(token,palette,customized,mode);
+  root.dir=direction;root.dataset.theme=mode;root.dataset.systemTheme=preset;root.dataset.consoleStyle=visualStyle;
   if(customized)root.dataset.themeCustomized='true';else delete root.dataset.themeCustomized;
-  if(customized?.font_size!==undefined)root.dataset.themeTypography='true';else delete root.dataset.themeTypography;
+  if(customized?.font_size!==undefined||customized?.line_height!==undefined)root.dataset.themeTypography='true';else delete root.dataset.themeTypography;
+  if(customized?.border_radius!==undefined)root.dataset.themeRadius='true';else delete root.dataset.themeRadius;
   if(customized?.density)root.dataset.themeDensity=customized.density;else delete root.dataset.themeDensity;
   if(customized?.shadow&&customized.shadow!=='default')root.dataset.themeShadow='true';else delete root.dataset.themeShadow;
   for(const [key,value] of Object.entries(vars))root.style.setProperty(key,value);
   return()=>{for(const key of Object.keys(vars))root.style.removeProperty(key);};
- },[token,palette,mode,preset,customized]);
+ },[token,palette,mode,preset,customized,direction,visualStyle]);
  return null;
 }

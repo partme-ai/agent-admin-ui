@@ -12,8 +12,8 @@ export function resolveModelService(selected='',connections:readonly {id:string;
  return modelServices.find(s=>s.key===selected)||(selected==='tts-voices'?modelServices[3]:serviceForRole(connections.find(c=>c.id===selected)?.role));
 }
 export function serviceCategoryAllowed(kind:ExperienceKind,role:string){return modelServices.find(s=>s.key===kind)!.roles.includes(role);}
-export function providerServiceDescription(providerName:string,kind:ExperienceKind){
+export function providerServiceDescription(providerName:string,kind:ExperienceKind,translate:(text:string)=>string=text=>text){
  const descriptions:Record<ExperienceKind,string>={text:'选择对话、推理或知识检索用途，按区域、套餐和协议配置连接。',image:'选择图片模型，配置接入区域、鉴权与输出参数；视觉理解模型另在文本类管理。',video:'选择视频模型，配置任务接口；镜头、时长与分辨率在体验中选择。',tts:'选择合成模型，音色按厂商与模型分别展示，保留音色兼容范围。',asr:'选择识别模型与接入协议，支持上传音频或采集麦克风样本。'};
- return `${providerName} · ${descriptions[kind]}`;
+ return `${providerName} · ${translate(descriptions[kind])}`;
 }
 export {experienceModes};

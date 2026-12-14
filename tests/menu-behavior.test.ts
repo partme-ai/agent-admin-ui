@@ -9,6 +9,15 @@ test('一级菜单互斥，切换分组只保留新打开项，允许主动全�
  assert.deepEqual(accordionKeys(['knowledge'],['knowledge']),['knowledge']);
  assert.deepEqual(accordionKeys(['agents'],['agents','unknown','home']),['agents']);
 });
+test('展开子菜单后仍可收起一级菜单，重新展开时仅打开该层',()=>{
+ for(const [parent,child] of [['system','system/configuration'],['agents','agents/tools'],['models','models/gateway']]){
+  // Ant Design 内联菜单关闭父级时会在回调中保留原子菜单的 key。
+  const closed=accordionKeys([parent,child],[child]);
+  assert.deepEqual(closed,[]);
+  assert.deepEqual(accordionKeys(closed,[parent]),[parent]);
+  assert.deepEqual(accordionKeys([parent],[parent,child]),[parent,child]);
+ }
+});
 test('只滚动菜单自身，已可见项目不动，顶部/底部项目按最小距离进入可见区域',()=>{
  assert.equal(menuScrollDelta(100,500,150,184),0);
  assert.equal(menuScrollDelta(100,500,80,114),-26);

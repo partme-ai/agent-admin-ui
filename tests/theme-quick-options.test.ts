@@ -40,7 +40,7 @@ test('所有预设落到真实antd Token，密度和字体独立且触控尺寸�
 
 test('未改字号时切换间距保持当前实际字号，默认档位如实回显',async()=>{
  const {setThemeQuickOption,themeQuickValue}=await import('../src/theme_customization.ts');
- assert.equal(themeQuickValue(custom,'font_size'),12);
+ assert.equal(themeQuickValue(custom,'font_size'),14);
  const original=theme.getDesignToken(systemThemeConfig({...defaultSystemTheme(),preset_id:'custom',custom},'light','desktop')).fontSize;
  for(const density of ['compact','comfortable','spacious']){const changed=setThemeQuickOption(custom,'density',density);assert.equal(theme.getDesignToken(systemThemeConfig({...defaultSystemTheme(),preset_id:'custom',custom:changed},'light','desktop')).fontSize,original);}
 });
