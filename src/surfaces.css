@@ -1,63 +1,17 @@
-/* 背景随当前主题取色，材质不参与布局。 */
-:root[data-system-theme] {
-  --panel-shadow: 0 2px 4px #10274905,0 7px 22px #10274908,inset 0 1px #ffffff38;
-  --selection-fill: color-mix(in srgb,var(--accent) 9%,var(--surface));
-}
-:root[data-theme=dark] {
-  --panel-shadow: 0 4px 16px #0002,inset 0 1px #ffffff0c;
-  --selection-fill: color-mix(in srgb,var(--accent) 15%,var(--surface));
-}
-:root[data-theme-shadow] { --panel-shadow:var(--console-card-shadow) }
-.buddy-shell .page-content :is(.section-card,.agent-card,.kw-library-card,.provider-browser,.provider-detail,.overview-tile),
-.signed-out-layout .section-card {
-  box-shadow:var(--panel-shadow);
-}
-/* 不支持模糊或启用降低透明度时使用不透明底色。 */
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
-  :root {
-    --glass-surface:color-mix(in srgb,var(--surface) 74%,transparent);
-    --glass-filter:blur(16px) saturate(125%);
-    --mask-filter:blur(3px);
-  }
-}
-@media (prefers-reduced-transparency:reduce) {
-  :root {
-    --glass-surface:var(--surface);
-    --glass-filter:none;
-    --mask-filter:none;
-  }
-}
-:root[data-system-theme] .buddy-shell :is(.topbar,.bottom-nav),
-.ant-drawer .ant-drawer-header,.buddy-shell .onboarding-checklist,
-.signed-out-layout .setup-layout>.section-card {
-  background-color:var(--glass-surface,var(--surface));
-  -webkit-backdrop-filter:var(--glass-filter,none);
-  backdrop-filter:var(--glass-filter,none);
-}
-.ant-drawer .ant-drawer-header {
-  background-image:linear-gradient(110deg,color-mix(in srgb,var(--accent) 7%,transparent),transparent);
-}
-.ant-modal-root .ant-modal-mask,.ant-drawer-root .ant-drawer-mask {
-  -webkit-backdrop-filter:var(--mask-filter,none);
-  backdrop-filter:var(--mask-filter,none);
-}
+/* 全局材质由 console_styles.css 与 glass_console.css 提供。这里只处理管理端业务装饰。 */
+:root {--selection-fill:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+:root[data-theme=dark] {--selection-fill:color-mix(in srgb,var(--accent) 15%,var(--surface))}
 .buddy-shell .provider-list-item[aria-pressed=true],.kb-index-card.is-checked {
   background:var(--selection-fill);
   border-color:color-mix(in srgb,var(--accent) 74%,var(--line));
 }
 .kb-editor-sidebar .ant-menu {--kb-accent-bg:var(--selection-fill)}
-.buddy-shell .overview-tile,.buddy-shell .agent-card {
-  --tint:var(--accent);
+
+.buddy-shell :is(.kw-library-card,.market-card,.home-agent-card) {
+  --tone:var(--tint,var(--tile-tone,var(--accent)));
+  --wash:color-mix(in srgb,var(--tone) 10%,var(--surface));
 }
-.buddy-shell [data-metric=models],.home-agent-grid .agent-card:nth-child(4n+2) {--tint:color-mix(in srgb,#8b67de 76%,var(--accent))}
-.buddy-shell [data-metric=documents],.home-agent-grid .agent-card:nth-child(4n+3) {--tint:color-mix(in srgb,#09a787 80%,var(--accent))}
-.buddy-shell [data-metric=knowledge],.home-agent-grid .agent-card:nth-child(4n) {--tint:color-mix(in srgb,#e28a39 86%,var(--accent))}
-.buddy-shell .home-workbench .overview-tile {
-  position:relative;
-  background:linear-gradient(112deg,var(--surface) 15%,color-mix(in srgb,var(--tint) 10%,var(--surface)));
-  border-color:color-mix(in srgb,var(--tint) 14%,var(--line));
-  overflow:hidden;
-}
+.home-workbench .overview-tile{--tint:var(--tone);overflow:hidden}
 .metric-waves {
   position:absolute;
   inset-inline-end:0;
@@ -73,12 +27,7 @@
 }
 [dir=rtl] .metric-waves {transform:scaleX(-1)}
 .buddy-shell .overview-tile>div {position:relative;z-index:1}
-.buddy-shell .overview-tile strong {color:color-mix(in srgb,var(--tint) 36%,var(--text))}
-.buddy-shell .agent-identity .tile-icon,.buddy-shell .provider-mark {
-  background:color-mix(in srgb,var(--tint,var(--accent)) 10%,var(--surface));
-  color:color-mix(in srgb,var(--tint,var(--accent)) 68%,var(--text));
-  border-color:color-mix(in srgb,var(--tint,var(--accent)) 20%,var(--surface));
-}
+:root[data-console-style=minimal] .metric-waves{opacity:.12}
 .home-agent-card[data-published] .quiet-tag {
   --state:var(--status-warning);
   background:color-mix(in srgb,var(--state) 12%,var(--surface));
@@ -86,10 +35,6 @@
 }
 .home-agent-card[data-published=true] .quiet-tag {--state:var(--status-success)}
 @media (hover:hover) and (pointer:fine) {
-  .buddy-shell .page-content .overview-tile:hover {
-    border-color:color-mix(in srgb,var(--tint,var(--accent)) 52%,var(--line));
-    transition:border-color var(--sidebar-motion) ease;
-  }
   .overview-tile:hover .metric-waves {opacity:.44}
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -99,31 +44,6 @@
   .metric-waves {display:none}
 }
 
-/* 只在引导区与厂商面板内使用局部光晕，留白沿用主题底色。 */
-.buddy-shell :is(.onboarding-checklist,.onboarding-page-tip:not(.is-hidden),.provider-browser,.provider-detail) {
-  background-image:
-    radial-gradient(ellipse 42% 90px at 72% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),
-    radial-gradient(ellipse 54% 115px at 0 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent);
-  background-size:100% 120px;
-  background-repeat:no-repeat;
-  border-color:color-mix(in srgb,var(--accent) 18%,var(--line));
-}
-.buddy-shell :is(.onboarding-checklist,.onboarding-page-tip:not(.is-hidden)) {
-  position:relative;
-  isolation:isolate;
-  background-size:100% 100%;
-}
-:is(.onboarding-checklist,.onboarding-page-tip:not(.is-hidden))::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  border-radius:inherit;
-  background:radial-gradient(circle,var(--accent) .8px,transparent 1px) 50% 0 / 9px 9px;
-  mask-image:radial-gradient(ellipse 24% 76px at 65% 0%,#000,transparent);
-  opacity:.22;
-}
 .buddy-shell .guide-checklist-row:not(.guide-status-done) .guide-step-index,
 .buddy-shell .provider-list-item[aria-pressed=true] .provider-mark,
 .buddy-shell .provider-detail-heading .provider-mark {
@@ -133,22 +53,8 @@
 }
 .buddy-shell .provider-list-item[aria-pressed=true] {
   box-shadow:inset 3px 0 var(--accent);
-  background-image:linear-gradient(110deg,transparent,color-mix(in srgb,var(--surface) 65%,transparent));
 }
 
-/* 实例使用实色图标，模板使用同色系线框。 */
-.buddy-shell .page-content :is(.agent-card,.kw-library-card) {
-  --tone:var(--tint,var(--accent));
-  --wash:color-mix(in srgb,var(--tone) 10%,var(--surface));
-  background:radial-gradient(ellipse 95% 70% at 0 0,var(--wash),transparent),
-    linear-gradient(0deg,color-mix(in srgb,var(--tone) 4%,var(--surface)),var(--surface) 32%);
-  border-color:color-mix(in srgb,var(--tone) 13%,var(--line));
-}
-.buddy-shell .home-agent-card[data-home-agent=agent] .tile-icon {
-  background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 83%,white),color-mix(in srgb,var(--tone) 73%,#10213a));
-  color:white;
-  box-shadow:inset 0 1px #ffffff45,0 2px 5px color-mix(in srgb,var(--tone) 19%,transparent);
-}
 .buddy-shell .kw-library-icon {
   color:var(--tone);
   background:var(--wash);
@@ -161,22 +67,106 @@
 .buddy-shell :is(.home-agent-card .card-bottom,.home-agent-heading) .ant-btn-text:not(:disabled) {
   color:color-mix(in srgb,var(--accent) 78%,var(--text));
 }
-.buddy-shell .section-card .ant-card-head {
-  background:linear-gradient(100deg,var(--selection-fill),transparent 76%);
+/* 在原有数字和标签的留白处绘制，不改变卡片与配置栏的尺寸。 */
+.home-workbench .setup-count {position:relative;font-variant-numeric:tabular-nums}
+.home-workbench .setup-track {
+  position:absolute;
+  inset:calc(100% + 2px) 0 auto;
+  display:flex;
+  gap:3px;
 }
-.buddy-shell .page-content .ant-table-thead>tr>th.ant-table-cell:not(.ant-table-column-sort):not(:hover) {
-  background-color:color-mix(in srgb,var(--accent) 5%,var(--surface));
-  color:color-mix(in srgb,var(--text) 78%,var(--muted));
+.setup-track i {
+  flex:1;
+  height:3px;
+  border-radius:3px;
+  background:color-mix(in srgb,var(--muted) 26%,transparent);
 }
-.buddy-shell .page-content .ant-segmented-item-selected {
-  background:var(--surface);
-  color:var(--accent);
-  box-shadow:0 1px 4px #10274912,inset 0 0 0 1px color-mix(in srgb,var(--accent) 24%,transparent);
+.setup-track [data-status=done] {background:var(--status-success)}
+.setup-track [data-status=skipped] {background:var(--status-warning)}
+
+.home-workbench .metric-emblem {
+  position:absolute;
+  z-index:1;
+  pointer-events:none;
+  inset-block-start:12px;
+  inset-inline-end:16px;
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  font-size:17px;
+  color:color-mix(in srgb,var(--tint) 74%,var(--text));
+}
+.metric-emblem::before,.metric-emblem::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:9px;
+}
+.metric-emblem::before {
+  background:linear-gradient(145deg,var(--tint),color-mix(in srgb,var(--tint) 32%,var(--surface)));
+  transform:translate(3px,-2px) rotate(13deg);
+  opacity:.72;
+}
+.metric-emblem::after {
+  background:linear-gradient(125deg,color-mix(in srgb,var(--surface) 95%,transparent),color-mix(in srgb,var(--surface) 56%,transparent));
+  border:1px solid color-mix(in srgb,var(--tint) 19%,var(--surface));
+  box-shadow:inset 0 1px #ffffff52,0 3px 7px color-mix(in srgb,var(--tint) 12%,transparent);
+}
+.metric-emblem .anticon {position:relative;z-index:1}
+.home-workbench .overview-tile {container-type:inline-size}
+@container (width < 170px) {
+  .home-workbench .metric-emblem {width:23px;height:23px;font-size:14px;inset-inline-end:12px}
+}
+@container (width < 115px) {
+  .home-workbench .metric-emblem {display:none}
+}
+.buddy-shell .home-workbench .home-agent-card .card-description {
+  color:color-mix(in srgb,var(--muted) 72%,var(--text));
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .metric-emblem::before,.home-workbench .card-bottom .anticon-arrow-right {transition:transform .2s ease}
+  .overview-tile:hover .metric-emblem::before {transform:translate(5px,-3px) rotate(22deg)}
+  .home-workbench .card-bottom button:hover .anticon-arrow-right {transform:translateX(2px)}
+}
+
+.buddy-shell .market-card .market-portrait {
+  background:radial-gradient(ellipse at 28% 20%,var(--surface),var(--wash) 56%,color-mix(in srgb,var(--tone) 24%,var(--surface)));
+  color:var(--tone);
+}
+.market-card .market-portrait::before {
+  content:"";position:absolute;inset:0;
+  background:repeating-radial-gradient(circle at center,transparent 0 9px,currentColor 10px,transparent 11px);
+  opacity:.18;pointer-events:none;
+}
+.market-portrait .tile-icon {position:relative}
+.buddy-shell .market-card :is(.market-traits,.market-capabilities)>span {
+  background:var(--wash);color:color-mix(in srgb,var(--tone) 52%,var(--text));
+  border-color:color-mix(in srgb,var(--tone) 20%,var(--line));
+}
+.buddy-shell .kw-library-card .kw-library-icon {
+  box-shadow:0 0 0 3px var(--wash);
+}
+.kw-cover-art {
+  position:absolute;inset-inline-end:6%;top:29%;
+  width:24%;height:42%;pointer-events:none;
+  fill:var(--tone);stroke:var(--tone);stroke-width:1.5;
+  fill-opacity:.05;stroke-opacity:.2;
+}
+
+:root:not([data-console-style=frosted]) .metric-emblem::before,
+:root:not([data-console-style=frosted]) .metric-emblem::after,
+:root[data-console-style=minimal] .market-portrait::before {display:none}
+:root[data-console-style=minimal] .buddy-shell .market-card .market-portrait{background:var(--wash)}
+:root[data-console-style=tech] .kw-cover-art {stroke-opacity:.38;fill-opacity:.08}
+:root[data-console-style=tech] .buddy-shell .market-card .market-portrait {
+  background:radial-gradient(circle,var(--trace) 1px,transparent 1.2px) 0 0/15px 15px,var(--admin-panel);
+}
+:root[data-console-style=frosted] .buddy-shell .provider-list-item[aria-pressed=true] {
+  box-shadow:inset 3px 0 var(--accent),inset 0 1px var(--glass-glint);
 }
 @media (hover:hover) and (pointer:fine) {
-  .buddy-shell .page-content :is(.agent-card,.kw-library-card):hover {
-    transition:border-color var(--sidebar-motion) ease;
-    border-color:color-mix(in srgb,var(--tone) 57%,var(--line));
-    --wash:color-mix(in srgb,var(--tone) 16%,var(--surface));
+  .buddy-shell.glass-console .page-content :is(.kw-library-card,.market-card):hover {
+    border-color:var(--admin-hover-edge);
   }
 }

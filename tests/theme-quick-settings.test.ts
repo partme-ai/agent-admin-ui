@@ -39,3 +39,18 @@ test('主题布局默认兼容旧配置，四组选择可保存且不改动个�
  assert.deepEqual(parsed.custom,custom);
  assert.throws(()=>parseSystemTheme(JSON.stringify({...base,quick_layout:{direction:'invalid'}})));
 });
+
+test('风格与配色、明暗及布局独立，旧配置兼容，非法风格拒绝',()=>{
+ const legacy=defaultSystemTheme();
+ assert.deepEqual(parseSystemTheme(JSON.stringify(legacy)),legacy);
+ for(const visual_style of ['minimal','frosted','tech'] as const){
+  const settings=updateThemeLayout({...legacy,visual_style},'direction','rtl');
+  const changed=selectQuickTheme({...settings,mode:'dark'},systemThemes.find(t=>t.id!==legacy.preset_id)!.id);
+  const restored=parseSystemTheme(JSON.stringify(changed));
+  assert.equal(restored.visual_style,visual_style);
+  assert.equal(restored.mode,'dark');
+  assert.equal(restored.quick_layout?.direction,'rtl');
+  assert.notEqual(restored.preset_id,legacy.preset_id);
+ }
+ assert.throws(()=>parseSystemTheme(JSON.stringify({...legacy,visual_style:'unknown'})));
+});

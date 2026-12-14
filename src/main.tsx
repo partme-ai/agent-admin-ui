@@ -36,7 +36,7 @@ import './overlay_layout.css';
 import './product_pages.css';
 import './control_station.css';
 import './host_layout.css';
-import './interaction_polish.css';
+import './glass_console.css';
 import './theme_layout.css';
 import './surfaces.css';
 const screens:Record<string,React.ComponentType>={'64':SandboxCenter,'65':AgentTools,'66':AgentArtifacts,'60':AgentMemoryPage,'54':PersonalProfile,'55':ModelDefaults,'57':ModelApi,'58':KnowledgeMcp,'59':SystemCli,'00':Setup,'01':Home,'02':Chat,'03':Agents,'04':AgentEditor,'05':Templates,'06':Models,'07':ConnectionEditor,'08':Knowledge,'09':KnowledgeDetail,'10':DocumentDetail,'11':Retrieval,'16':Tasks,'17':TaskDetail,'18':Runs,'19':RunDetail,'20':Extensions,'21':ExtensionDetail,'22':Voices,'23':Speakers,'24':History,'27':SystemUsers,'28':StorageEngines,'29':Diagnostics,'30':Preferences,'32':Media,'33':VoicePipeline,'35':GatewayRules,'36':GatewayRules,'37':GatewayRules,'38':GatewayRules,'39':ProductAnalytics,'40':KnowledgeMarket,'41':PluginCenter,'42':McpConnections,'43':SkillsCenter,'44':ProductAnalytics,'46':ResourceInfo,'47':ResourceSpaces,'48':SystemInfo,'49':SystemRoles,'50':SystemUsers,'51':SecurityAudit,'52':SystemConfiguration,'53':SharedSpaces};

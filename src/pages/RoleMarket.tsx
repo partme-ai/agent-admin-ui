@@ -12,7 +12,7 @@ import '../role_market.css';
 
 type MarketTemplate=(typeof roleMarketTemplates)[number];
 /** 市场卡与详情共用模板形象，不引入独立角色状态。 */
-function MarketPortrait({template,large=false}:{template:MarketTemplate;large?:boolean}){return <div className={`market-portrait ${large?'market-portrait-large':''}`} style={{background:'var(--soft)'}} aria-label={`${template.name}图标`}><TileIcon name={template.icon} large/></div>;}
+function MarketPortrait({template,large=false}:{template:MarketTemplate;large?:boolean}){return <div className={`market-portrait ${large?'market-portrait-large':''}`} aria-label={`${template.name}图标`}><TileIcon name={template.icon} large/></div>;}
 /** 从完整角色模板创建新草稿，不覆盖已存在的角色或记忆。 */
 export function RoleMarket(){
  const c=useConsole(),[query,setQuery]=useState(''),[category,setCategory]=useState('全部'),[selected,setSelected]=useState<MarketTemplate|null>(()=>roleMarketTemplates.find(t=>t.id===c.selected)||null);

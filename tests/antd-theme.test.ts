@@ -7,14 +7,14 @@ import {systemThemeConfig,resolveThemeColors,navigationThemeConfig,themeVariable
 test('官方算法及组件Token覆盖明暗与触控尺寸，自有壳消费相同Token',()=>{
  for(const mode of ['light','dark'] as const)for(const device of ['desktop','tablet','mobile'] as const){
   const config=systemThemeConfig(defaultSystemTheme(),mode,device);
-  assert.deepEqual(config.algorithm,[mode==='dark'?theme.darkAlgorithm:theme.defaultAlgorithm,theme.compactAlgorithm]);
+  assert.deepEqual(config.algorithm,[mode==='dark'?theme.darkAlgorithm:theme.defaultAlgorithm]);
   const t=theme.getDesignToken(config),colors=resolveThemeColors(defaultSystemTheme(),mode,device);
   const vars=themeVariablesFromToken(t,colors);
   assert.equal(vars['--accent'],t.colorPrimary);assert.equal(vars['--surface'],t.colorBgContainer);assert.equal(vars['--text'],t.colorText);
-  assert.equal(t.controlHeight,device==='desktop'?32:40);
-  assert.equal(t.controlHeightSM,device==='desktop'?24:30);
-  for(const name of ['Button','Input','InputNumber','Select'] as const)assert.equal(config.components?.[name]?.controlHeight,device==='desktop'?28:40);
-  for(const name of ['Menu','Button','Table','Card','Modal','Drawer'])assert.ok(config.components?.[name]);
+  assert.equal(t.controlHeight,device==='desktop'?28:device==='mobile'?44:40);
+  assert.equal(t.controlHeightSM,device==='desktop'?24:36);
+  for(const name of ['Button','Input','InputNumber','Select'] as const)assert.equal(config.components?.[name]?.controlHeight??t.controlHeight,t.controlHeight);
+  for(const name of ['Menu','Button','Table','Card','Modal','Form'])assert.ok(config.components?.[name]);
   assert.equal(config.components?.Input?.activeShadow,'none');
   assert.equal(config.components?.InputNumber?.activeShadow,'none');
   assert.equal(config.components?.Select?.activeOutlineColor,'transparent');
@@ -46,6 +46,8 @@ test('三端侧栏与抽屉使用相同图文间距，弹出菜单继承同一�
  for(const device of ['desktop','tablet','mobile'] as const)for(const region of ['sidebar','drawer'] as const){
   const colors=resolveThemeColors(defaultSystemTheme(),'light',device);
   const m=navigationThemeConfig(colors,'light',device,region).components!.Menu!;
+  assert.equal(m.collapsedIconSize,24);
+  assert.equal(m.subMenuItemBg,region==='sidebar'?'transparent':m.itemBg);
   assert.equal(m.iconMarginInlineEnd,8);
   assert.equal(m.fontSize,14);
   assert.equal(m.itemHeight,device==='desktop'?34:40);

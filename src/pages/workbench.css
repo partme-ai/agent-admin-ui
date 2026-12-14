@@ -1,0 +1,172 @@
+.home-workbench {
+  container-type:inline-size;
+  --jade:color-mix(in srgb,var(--status-success) 81%,var(--accent));
+  --ochre:color-mix(in srgb,var(--status-warning) 86%,var(--status-error));
+  --plum:color-mix(in srgb,var(--accent) 54%,var(--status-error));
+  --land:color-mix(in srgb,var(--jade) 53%,var(--accent));
+  --sun:color-mix(in srgb,var(--ochre) 82%,var(--surface));
+  --keyline:var(--glass-glint,var(--divider));
+  --divider:color-mix(in srgb,var(--text) 13%,transparent);
+  --tone:var(--accent);
+}
+.workbench-intro{position:relative;container-type:inline-size;isolation:isolate}
+.glass-console .workbench-intro:has(.workbench-setup){
+  --intro-block:15px;--intro-inline:18px;
+  margin-bottom:10px;padding:var(--intro-block) var(--intro-inline);overflow:clip;border:1px solid var(--admin-edge);border-radius:var(--console-card-radius);
+  background:var(--admin-panel);box-shadow:var(--panel-finish);backdrop-filter:var(--admin-blur);
+}
+:root[data-console-style=tech] .glass-console .workbench-intro{
+  box-shadow:inset 2px 0 var(--accent),var(--panel-finish);
+  background:linear-gradient(110deg,var(--admin-panel) 42%,color-mix(in srgb,var(--accent) 12%,var(--admin-panel)));
+}
+:root[data-console-style=tech] .buddy-shell .workbench-intro .page-header h1:before{display:none}
+.buddy-shell.glass-console .workbench-intro .onboarding-checklist:has(.workbench-setup){
+  padding:0;margin:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+/* 展台只跨标题和操作两行。清单展开时另起一行，保持可用宽度。 */
+.workbench-banner:has(.workbench-scene){
+  display:grid;grid-template-columns:minmax(0,1fr) min(38%,560px);
+}
+.workbench-banner>:not(.workbench-scene){grid-column:1;min-width:0;position:relative}
+.workbench-setup,.setup-toggle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.workbench-setup .setup-toggle,.workbench-scene button{
+  border:0;padding:0;cursor:pointer;background:none;color:inherit;font:inherit;display:flex;align-items:center;
+}
+.workbench-setup .setup-toggle{font-size:12px;color:var(--muted);margin-inline-end:6px}
+.setup-toggle strong{color:var(--text)}
+.setup-toggle:hover strong,.setup-toggle:hover{color:var(--accent)}
+.setup-toggle .anticon{font-size:10px}
+.workbench-banner + .guide-boundary{margin-block-start:calc(var(--intro-block) + 8px)}
+.workbench-scene{
+  grid-area:1 / 2 / 3 / 3;position:relative;min-width:0;
+  margin-block:calc(-1 * var(--intro-block));
+  margin-inline:-24% calc(-1 * var(--intro-inline));
+  pointer-events:none;overflow:hidden;border-radius:inherit;color:var(--accent);
+}
+.workbench-scene button{pointer-events:auto}
+.workbench-scene .pod{position:absolute;display:grid;place-items:center;top:0;height:100%;right:144px;width:32%}
+.workbench-scene .agent-emblem{
+  position:absolute;top:8%;height:74%;aspect-ratio:1;display:grid;place-items:center;
+  color:var(--accent);filter:drop-shadow(0 4px 4px var(--divider));font-size:2em;
+}
+.agent-emblem>img,.agent-emblem>svg{width:100%;height:100%;object-fit:contain}
+.agent-emblem>img{border-radius:50%}
+.workbench-scene .pod:hover .agent-emblem{transform:translateY(-2px)}
+.workbench-intro [data-scene=landscape]{
+  color:var(--land);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--soft) 62%,transparent) 60%,var(--soft));
+}
+.workbench-intro .workbench-scene .sun{position:absolute;height:56%;aspect-ratio:1;top:15%;left:26%;border-radius:50%;
+  background:linear-gradient(var(--sun),color-mix(in srgb,var(--ochre) 25%,transparent));
+  opacity:.78;box-shadow:0 0 0 6px color-mix(in srgb,var(--ochre) 9%,transparent),0 0 0 13px color-mix(in srgb,var(--ochre) 6%,transparent)}
+.workbench-intro .terrain{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 26%,#000 68%,transparent 92%)}
+.workbench-intro .workbench-scene .pad{position:absolute;width:94%;height:23%;bottom:7%;border:1px solid color-mix(in srgb,var(--land) 65%,transparent);
+  background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:50%;
+  box-shadow:inset 0 -2px var(--keyline),0 4px var(--land),0 7px 6px color-mix(in srgb,var(--land) 28%,transparent)}
+.workbench-intro .workbench-scene .pad:before,.workbench-intro .workbench-scene .pad:after{content:'';position:absolute;inset:-28% -8%;border-radius:50%;border:1px dashed var(--land);opacity:.6}
+.workbench-intro .workbench-scene .pad:after{inset:13% 9%;border-style:solid;opacity:.5}
+.workbench-intro .telemetry{position:absolute;top:0;right:0;bottom:0;width:136px;padding-inline:8px;display:flex;flex-direction:column;justify-content:center;color:var(--text)}
+.workbench-intro .telemetry .agent-summary{align-items:flex-start;flex-direction:column;gap:1px;font-size:13px}
+.workbench-intro .telemetry .agent-summary:hover strong{color:var(--accent)}
+.workbench-intro .telemetry small{font:11px/1.6 ui-monospace,monospace;letter-spacing:.35px;color:var(--muted)}
+.workbench-intro .telemetry .agent-summary>span{display:flex;align-items:center;white-space:nowrap;gap:3px;font-size:11px}
+.workbench-intro .telemetry .agent-summary>span>i{height:6px;width:6px;border-radius:50%;background:var(--muted)}
+.workbench-intro .telemetry>div{display:flex;margin:1px 0 -6px -4px}
+.workbench-intro .telemetry>div button{height:20px;min-width:24px;padding:0 4px}
+.workbench-intro .telemetry>div button:before{content:'';width:100%;height:4px;border-radius:4px;background:color-mix(in srgb,var(--text) 26%,transparent)}
+.workbench-intro .telemetry>div button[aria-pressed=true]:before,.workbench-intro .telemetry>div button:hover:before{background:var(--accent)}
+@container(min-width:901px){
+  .workbench-intro .telemetry{
+    inset:9px 10px 9px auto;width:132px;padding:5px 9px;
+    border:1px solid var(--divider);border-radius:8px;
+    background:var(--admin-panel);
+  }
+  .workbench-intro [data-scene=landscape] .telemetry{
+    background:color-mix(in srgb,var(--surface) 59%,transparent);
+    box-shadow:inset 0 1px var(--keyline);backdrop-filter:blur(8px)
+  }
+  .workbench-intro .workbench-scene .pod{right:150px;width:30%}
+}
+.workbench-intro .telemetry .agent-summary>span>i.online{background:var(--status-success)}
+.telemetry .agent-summary{width:100%}
+.telemetry :is(strong,small){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 智能体、底座与读数共用坐标。风格只替换背景和底座的绘制方式。 */
+.workbench-intro [data-scene=outline]{--land:var(--accent)}
+.workbench-intro [data-scene=outline] .terrain{opacity:.55}
+.workbench-intro [data-scene=outline] .sun{background:var(--soft);border:1px solid var(--divider);box-shadow:none}
+.workbench-intro [data-scene=outline] .pad{background:var(--surface);box-shadow:0 2px var(--soft);border-color:var(--divider)}
+.workbench-intro [data-scene=outline] .pad:before{display:none}
+.workbench-intro [data-scene=radar]{--land:var(--accent)}
+.workbench-scene[data-scene=radar]:before,.workbench-scene .traces{content:'';position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(90deg,transparent,black 50%,transparent 93%)}
+.workbench-scene[data-scene=radar]:before{background:linear-gradient(var(--scan) 1px,transparent 1px),linear-gradient(90deg,var(--scan) 1px,transparent 1px);background-size:21px 21px}
+.workbench-scene .traces{opacity:.35}
+.workbench-intro [data-scene=radar] .pad{
+  background:var(--scan);box-shadow:0 0 0 5px var(--scan),inset 0 0 12px var(--accent);
+}
+.workbench-intro [data-scene=radar] .pad:before{inset:-48% -5%}
+.workbench-intro [data-scene=radar] .telemetry{border-color:var(--trace)}
+:root[dir=rtl] .workbench-scene,:root[dir=rtl] .workbench-scene :is(.telemetry,.pod){transform:scaleX(-1)}
+@container(max-width:950px){
+ .workbench-intro .workbench-scene .sun{left:18%}
+ .workbench-setup{gap:6px}
+}
+@container(max-width:760px){
+ /* 窄屏让操作独占一行，展台由标题行撑开，渐隐装饰层的下边缘。 */
+ .workbench-banner:has(.workbench-scene){grid-template-columns:minmax(0,1fr) 50%}
+ .workbench-banner .workbench-scene{grid-row:1;margin-block-end:0;margin-inline-start:0}
+ .workbench-banner .workbench-setup{grid-column:1 / -1}
+ .workbench-intro [data-scene=landscape]{background:none}
+ .workbench-intro .terrain,.workbench-scene[data-scene=radar]:before,.workbench-scene .traces{mask-image:linear-gradient(to top,transparent,black 24%),linear-gradient(to right,transparent,black 28%,black 56%,transparent 96%);mask-composite:intersect}
+ .workbench-intro .telemetry{width:122px;background:transparent}
+ .workbench-intro .workbench-scene .pod{right:128px;width:36%}
+ .workbench-intro .telemetry small,.workbench-scene ~ .page-header p{display:none}
+ .workbench-scene ~ .page-header{padding-block:.4em}
+}
+@container(max-width:590px){
+ .buddy-shell .home-workbench .home-lower{grid-template-columns:minmax(0,1fr)}
+ .buddy-shell .home-workbench .overview-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workbench-banner:has(.workbench-scene){grid-template-columns:minmax(0,1fr) min(72%,260px)}
+ .workbench-intro .workbench-scene .pod{right:112px;width:38%}
+ .workbench-intro .telemetry{width:110px;padding-inline:3px}
+ .workbench-intro .workbench-scene .sun{left:6%}
+ .workbench-banner .workbench-setup{margin-block-start:4px}
+}
+.buddy-shell .home-workbench .overview-tile{position:relative;container-type:inline-size}
+.buddy-shell .home-workbench .overview-tile>div>span{display:flex;align-items:center;gap:7px;color:var(--text)}
+.home-workbench .overview-tile .anticon{color:var(--tone);font-size:16px}
+@container(max-width:162px){
+ .buddy-shell .home-workbench .overview-tile strong small{flex-basis:100%;margin-inline-start:0}
+}
+:root[data-console-style=frosted] .home-workbench .overview-tile:nth-child(2){--tone:var(--jade)}
+:root[data-console-style=frosted] .home-workbench .overview-tile:nth-child(3){--tone:var(--ochre)}
+:root[data-console-style=frosted] .home-workbench .overview-tile:nth-child(4){--tone:var(--plum)}
+:root[data-console-style=frosted] .buddy-shell .home-workbench .overview-tile{background-image:linear-gradient(115deg,transparent 48%,color-mix(in srgb,var(--tone) 6%,transparent))}
+:root[data-console-style=tech] .buddy-shell .page-content .home-workbench .overview-tile{
+ background-image:var(--signal),linear-gradient(115deg,transparent 56%,var(--scan));
+ background-size:24px 5px,100% 100%;background-position:right 10px top 9px,center;
+}
+:root[data-console-style=frosted] .buddy-shell .home-agent-card .tile-icon{width:30px;height:30px}
+.home-agent-card .tile-icon>svg{width:22px}
+.home-agent-card .quiet-tag[data-published]{--badge:var(--status-warning);color:color-mix(in srgb,var(--badge) 65%,var(--text));background:color-mix(in srgb,var(--badge) 12%,transparent);border-color:transparent}
+.home-agent-card .quiet-tag[data-published=true]{--badge:var(--status-success)}
+.home-agent-card .quiet-tag[data-published]:before{content:'';display:inline-block;width:5px;height:5px;margin-inline-end:4px;border-radius:50%;background:var(--badge);vertical-align:middle}
+.buddy-shell .home-workbench :is(.card-bottom,.section-heading,.ant-card-extra) .ant-btn-text{color:var(--accent)}
+@media(prefers-reduced-transparency:reduce){
+ @container(min-width:901px){
+  .workbench-intro [data-scene=landscape] .telemetry{backdrop-filter:none;background:var(--surface)}
+ }
+}
+
+:root[data-console-style=tech] .home-workbench .card-bottom{border-top-style:dashed}
+:root[data-console-style=tech] .home-workbench :is(.overview-tile,.home-agent-card):after{
+ content:'';position:absolute;bottom:0;left:0;width:8px;height:8px;pointer-events:none;
+ border-bottom:2px solid var(--accent);border-left:2px solid var(--accent);border-bottom-left-radius:inherit;opacity:.55;
+}
+:root[data-theme=dark] .home-workbench{
+ --jade:color-mix(in srgb,var(--status-success) 65%,var(--text));
+ --ochre:color-mix(in srgb,var(--status-warning) 73%,var(--text));
+ --plum:color-mix(in srgb,var(--status-error) 56%,var(--accent));
+}
+:root[data-theme=dark] .buddy-shell .home-workbench :is(.card-bottom,.section-heading,.ant-card-extra) .ant-btn-text{
+ color:color-mix(in srgb,var(--accent) 68%,var(--text));
+}

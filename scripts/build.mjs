@@ -28,9 +28,18 @@ const entries=[
  ['compare.html','compare','Agent Admin UI · 四端交互预览','',''],
 ];
 for(const [file,entry,title,prefix,host] of entries){
+ // 四端独立入口及兼容入口都按同一个相对地址加载风格缩略图。
+ if(entry==='main')await cp('public/images/tinybot-pi-rover.png',`dist/${file.replace('index.html','')}images/tinybot-pi-rover.png`);
  if(file.includes('/'))await mkdir(`dist/${file.split('/')[0]}`,{recursive:true});
  const startup=entry==='main'?' data-console-booting':'';
- const startupStyle=entry==='main'?'<style>html[data-console-booting] #root{visibility:hidden}html[data-console-booting] body::after{content:"";position:fixed;inset:calc(50% - 10px) auto auto calc(50% - 10px);width:20px;height:20px;border:2px solid #dce3e9;border-top-color:#1e5a8f;border-radius:50%;animation:console-startup .8s linear infinite}@keyframes console-startup{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html[data-console-booting] body::after{animation:none}}</style>':'';
+ const startupStyle=entry==='main'?`<style>
+html[data-console-booting],html[data-console-booting] body{background:var(--bg,Canvas);color:var(--text,CanvasText)}
+html[data-console-booting] #root{visibility:hidden}
+html[data-console-booting] body::after{content:"";position:fixed;inset:calc(50% - 10px) auto auto calc(50% - 10px);width:20px;height:20px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:console-startup .8s linear infinite}
+html[data-console-booting]:not([data-system-theme]) body::after{visibility:hidden}
+@keyframes console-startup{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html[data-console-booting] body::after{animation:none}}
+</style>`:'';
  await writeFile(`dist/${file}`,`<!doctype html><html lang="zh-CN"${startup}${host?` data-console-host="${host}"`:''}><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light dark"><title>${title}</title>${startupStyle}<link rel="stylesheet" href="${prefix}fonts/theme-fonts.css"><link rel="stylesheet" href="${prefix}assets/${entry}.css"></head><body><div id="root"></div><script src="${prefix}assets/${entry}.js"></script></body></html>`);
 }
 console.log('Built Web / Desktop / Pad / Mobile entries and side-by-side comparison preview.');

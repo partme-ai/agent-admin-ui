@@ -1,25 +1,37 @@
+import './workbench.css';
+import {resolveConsoleStyle} from '../console_style';
+import {AgentScene,AgentBadge} from './AgentScene';
 import {OnboardingChecklist} from '../GuidanceUI';
 import {audit} from '../product_state';
 import {homeAgentCards,homeGridColumns} from '../home_agents';
 import {IdentityPreview} from './IdentityPreview';
 import {Button,Card,Tag,Progress,Steps,Form,Input,Select,Alert} from 'antd';
-import {ArrowRightOutlined,CheckCircleFilled,ClockCircleOutlined,MessageOutlined} from '@ant-design/icons';
+import {ApiOutlined,BookOutlined,FileTextOutlined,DeploymentUnitOutlined,ArrowRightOutlined,CheckCircleFilled,ClockCircleOutlined,MessageOutlined} from '@ant-design/icons';
 import {useConsole} from '../context';
 import {PageHeader,TileIcon,Section,Status} from '../components';
 import {useState,useLayoutEffect,useRef} from 'react';
 import {uiText} from '../ui_i18n';
-export function Home(){const {store,go}=useConsole();const t=(value:string)=>uiText(value,store.preferences.language);const gridRef=useRef<HTMLDivElement>(null),[columns,setColumns]=useState(1);
+const metricIcons = {
+ agents: <DeploymentUnitOutlined/>, models: <ApiOutlined/>,
+ documents: <FileTextOutlined/>, knowledge: <BookOutlined/>,
+};
+
+export function Home(){const {store,go,activeSystemTheme}=useConsole();
+ const {scene,chart}=resolveConsoleStyle(activeSystemTheme.visual_style);
+ const t=(value:string)=>uiText(value,store.preferences.language);const gridRef=useRef<HTMLDivElement>(null),[columns,setColumns]=useState(1);
  const available=homeAgentCards(store.agents,Infinity).length;
  useLayoutEffect(()=>{const grid=gridRef.current;if(!grid)return;const resize=()=>setColumns(homeGridColumns(grid.clientWidth,available));resize();const observer=new ResizeObserver(resize);observer.observe(grid);return()=>observer.disconnect();},[available]);
- return <div className="home-workbench"><PageHeader title={t('工作台')} desc={t('查看智能体、模型连接与知识处理进度')}/>
- <OnboardingChecklist/><div className="overview-row">{[['agents','智能体',store.agents.length,'个智能体','03'],['models','模型连接',store.connections.length,'个已配置连接','06'],['documents','知识文档',store.docs.length,'份已导入文档','08'],['knowledge','知识库',store.knowledge.length,'个知识库','08']].map(([icon,label,value,detail,target])=><button className="overview-tile" data-metric={icon} key={String(label)} onClick={()=>go(String(target))}><div><span>{t(String(label))}</span><strong>{value}<small>{t(String(detail))}</small></strong></div>
- <svg aria-hidden="true" className="metric-waves" viewBox="0 0 160 88" preserveAspectRatio="none">
+ return <div className="home-workbench">
+ <div className="workbench-intro"><OnboardingChecklist intro={<><AgentScene scene={scene} tr={t}/><PageHeader title={t('工作台')} desc={t('查看智能体、模型连接与知识处理进度')}/></>}/></div>
+ <div className="overview-row">{([['agents','智能体',store.agents.length,'个智能体','03'],['models','模型连接',store.connections.length,'个已配置连接','06'],['documents','知识文档',store.docs.length,'份已导入文档','08'],['knowledge','知识库',store.knowledge.length,'个知识库','08']] as const).map(([icon,label,value,detail,target])=><button className="overview-tile stat-tile" data-metric={icon} key={String(label)} onClick={()=>go(String(target))}><div><span>{t(String(label))}</span><strong>{value}<small>{t(String(detail))}</small></strong></div>
+ <span aria-hidden="true" className="metric-emblem">{metricIcons[icon]}</span>
+ {chart==='curve'&&<svg aria-hidden="true" className="metric-waves" viewBox="0 0 160 88" preserveAspectRatio="none">
   {Array.from({length:12},(_,i)=><path key={i} d={`M0 ${82+i*2} C55 ${84-i*4} 84 ${12+i*7} 165 ${8+i*3}`}/>)}
- </svg></button>)}</div>
+ </svg>}</button>)}</div>
  <div className="section-heading home-agent-heading"><div><h2>{t('智能体与模板')}</h2><p>{t('已有智能体可进入智能体配置，内置模板可查看配置')}</p></div><Button type="text" onClick={()=>go('03')}>{t('全部智能体')} <ArrowRightOutlined/></Button></div>
  <div ref={gridRef} className="asset-grid home-agent-grid" style={{gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`}}>{homeAgentCards(store.agents,columns*2).map(item=>{
-  if(item.kind==='template'){const template=item.template;return <Card key={`template:${template.id}`} className="agent-card home-agent-card" data-home-agent="template"><div className="card-top agent-identity"><TileIcon name={template.icon}/><h3 title={template.name}>{template.name}</h3><Tag className="quiet-tag">{t('角色模板')}</Tag></div><p className="card-description">{template.description}</p><div className="card-meta"><span>{template.category}</span><span>·</span><span>{template.profile.traits.slice(0,2).join(' · ')}</span></div><div className="card-bottom"><span className="muted small-text">{t('尚未添加')}</span><Button type="text" aria-label={`${t('查看模板')}${template.name}`} onClick={()=>go('05',template.id)}>{t('查看模板')} <ArrowRightOutlined/></Button></div></Card>;}
-  const a=item.agent;return <Card key={a.id} className="agent-card home-agent-card" data-home-agent="agent" data-published={a.published}><div className="card-top agent-identity"><TileIcon name={a.icon} color={a.color}/><h3 title={a.name}>{a.name}</h3><Tag className="quiet-tag">{t(a.published?'已发布':'草稿')}</Tag></div><p className="card-description">{a.desc}</p><div className="card-meta"><span>{store.connections.find(m=>m.id===a.model)?.model||t('待配置模型')}</span><span>·</span><span>{a.knowledge.length?`${a.knowledge.length} ${t('个知识库')}`:t('基础对话')}</span></div><div className="card-bottom"><Button disabled={!a.published} icon={<MessageOutlined/>} onClick={()=>go('02',a.id)}>{t('对话调试')}</Button><Button type="text" aria-label={`${t('智能体配置')} ${a.name}`} onClick={()=>go('04',a.id)}>{t('智能体配置')} <ArrowRightOutlined/></Button></div></Card>;
+  if(item.kind==='template'){const template=item.template;return <Card size="small" hoverable key={`template:${template.id}`} className="agent-card home-agent-card" data-home-agent="template"><div className="card-top agent-identity"><AgentBadge icon={template.icon} illustrated={scene==='landscape'}/><h3 title={template.name}>{template.name}</h3><Tag className="quiet-tag">{t('角色模板')}</Tag></div><p className="card-description">{template.description}</p><div className="card-meta"><span>{template.category}</span><span>·</span><span>{template.profile.traits.slice(0,2).join(' · ')}</span></div><div className="card-bottom"><span className="muted small-text">{t('尚未添加')}</span><Button type="text" aria-label={`${t('查看模板')}${template.name}`} onClick={()=>go('05',template.id)}>{t('查看模板')} <ArrowRightOutlined/></Button></div></Card>;}
+  const a=item.agent;return <Card size="small" hoverable key={a.id} className="agent-card home-agent-card" data-home-agent="agent" data-published={a.published}><div className="card-top agent-identity"><AgentBadge icon={a.icon} illustrated={scene==='landscape'} color={a.color}/><h3 title={a.name}>{a.name}</h3><Tag className="quiet-tag" data-published={a.published}>{t(a.published?'已发布':'草稿')}</Tag></div><p className="card-description">{a.desc}</p><div className="card-meta"><span>{store.connections.find(m=>m.id===a.model)?.model||t('待配置模型')}</span><span>·</span><span>{a.knowledge.length?`${a.knowledge.length} ${t('个知识库')}`:t('基础对话')}</span></div><div className="card-bottom"><Button disabled={!a.published} icon={<MessageOutlined/>} onClick={()=>go('02',a.id)}>{t('对话调试')}</Button><Button type="text" aria-label={`${t('智能体配置')} ${a.name}`} onClick={()=>go('04',a.id)}>{t('智能体配置')} <ArrowRightOutlined/></Button></div></Card>;
  })}</div>
  <div className="home-lower home-records"><Section title={t('最近对话')} extra={<Button type="text" size="small" onClick={()=>go('24')}>{t('对话记录')} <ArrowRightOutlined/></Button>}>{store.conversations.slice(-3).reverse().map(row=><div className="document-row" key={row.id}><span className="grow">{row.title}</span><span className="muted small-text">{store.agents.find(a=>a.id===row.agent)?.name}</span><Button size="small" onClick={()=>go('02',row.id)}>{t('继续调试')}</Button></div>)}{!store.conversations.length&&<p className="muted">{t('选择一个智能体开始对话调试')}</p>}</Section>
  <Section title={t('待办与最近动态')} extra={<Tag color="orange">{store.missions.filter(m=>m.status==='待审批').length} {t('项待处理')}</Tag>}><div className="activity-list">{store.missions.map(m=><button key={m.id} onClick={()=>go('17',m.id)}><span className={`activity-dot ${m.status==='已完成'?'green':''}`}/><strong title={m.name}>{m.name}</strong><time>{m.time}</time><Status text={m.status}/><ArrowRightOutlined/></button>)}</div><Button block onClick={()=>go('16')}>{t('查看全部任务')}</Button></Section></div>

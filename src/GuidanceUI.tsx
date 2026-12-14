@@ -1,6 +1,7 @@
 import {useEffect,useState,type ReactNode} from 'react';
-import {Alert,Button,Modal,Select,Space,Tag,Tour,type TourProps} from 'antd';
+import {Alert,Button,Modal,Progress,Select,Space,Tag,Tour,type TourProps} from 'antd';
 import {ArrowRightOutlined,CheckOutlined,CloseOutlined,DownOutlined,QuestionCircleOutlined,UpOutlined} from '@ant-design/icons';
+import {uiText} from './ui_i18n';
 import {useConsole} from './context';
 import {useOnboarding} from './onboarding_provider';
 import {onboardingOrder,probeOnboardingModel,type OnboardingStep} from './onboarding';
@@ -46,11 +47,26 @@ function ResourceChoice({step}:{step:OnboardingStep}){
  return <Select className="guide-resource-choice" aria-label={d.placeholder} showSearch allowClear optionFilterProp="label" placeholder={d.placeholder} value={d.options.some(o=>o.value===d.value)?d.value:undefined} options={d.options} onChange={value=>{g.patch({[d.field]:value||'',skipped:g.state.skipped.filter(s=>s!==step)});if(step==='agent'&&value&&c.page==='04'&&c.selected!==value)c.go('04',value);}}/>;
 }
 
-export function OnboardingChecklist({full=false}:{full?:boolean}){
+export function OnboardingChecklist({full=false,intro}:{full?:boolean;intro?:ReactNode}){
+ const {store}=useConsole(),tr=(value:string)=>uiText(value,store.preferences.language);
  const g=useOnboarding(),done=g.rows.filter(r=>r.status==='done').length,skipped=g.rows.filter(r=>r.status==='skipped').length;
  const remaining=g.rows.find(r=>r.status==='pending'),collapsed=g.state.collapsed&&!full;
  return <section className={`onboarding-checklist ${collapsed?'is-collapsed':''}`} aria-label="首次配置清单">
-  <header className="guide-checklist-heading"><div><strong>首次配置</strong><span>{done} / 5 已完成{skipped?` · ${skipped} 项稍后`:''}</span><Tag>本地演练</Tag></div><Space size={4} wrap><Button size="small" type="text" onClick={g.replay}>功能导览</Button>{g.state.active?<Button size="small" type="text" onClick={g.pause}>暂停引导</Button>:remaining&&<Button size="small" onClick={()=>g.start(remaining.id)}>继续配置</Button>}{!full&&<Button type="text" size="small" aria-label={collapsed?'展开配置清单':'收起配置清单'} icon={collapsed?<DownOutlined/>:<UpOutlined/>} onClick={()=>g.patch({collapsed:!collapsed})}/>}</Space></header>
+  {intro?<div className="workbench-banner">
+  {intro}
+  <header className="workbench-setup">
+   <button className="setup-toggle" aria-expanded={!collapsed} aria-label={collapsed?'展开配置清单':'收起配置清单'} onClick={()=>g.patch({collapsed:!collapsed})}>
+    <Progress type="circle" size={18} percent={100*done/g.rows.length} showInfo={false} strokeColor="var(--accent)" strokeWidth={12}/>
+    <strong>{tr("首次配置")}</strong>
+    <span className="setup-count">{done} / {g.rows.length} {tr("已完成")}{skipped?` · ${skipped} ${tr("项稍后")}`:''}<span aria-hidden="true" className="setup-track">{g.rows.map(row=><i key={row.id} data-status={row.status}/>)}</span></span>
+    {collapsed?<DownOutlined/>:<UpOutlined/>}
+   </button>
+   {remaining&&<Button type="primary" onClick={()=>g.start(remaining.id)}>{tr("继续配置")} <ArrowRightOutlined/></Button>}
+   <Button type="text" onClick={g.replay}>{tr("功能导览")}</Button>
+   {g.state.active&&<Button type="text" onClick={g.pause}>{tr("暂停引导")}</Button>}
+  </header>
+  </div>:
+  <header className="guide-checklist-heading"><div><strong>首次配置</strong><span className="setup-count">{done} / {g.rows.length} 已完成{skipped?` · ${skipped} 项稍后`:''}<span aria-hidden="true" className="setup-track">{g.rows.map(row=><i key={row.id} data-status={row.status}/>)}</span></span><Tag>本地演练</Tag></div><Space size={4} wrap><Button size="small" type="text" onClick={g.replay}>功能导览</Button>{g.state.active?<Button size="small" type="text" onClick={g.pause}>暂停引导</Button>:remaining&&<Button size="small" onClick={()=>g.start(remaining.id)}>继续配置</Button>}{!full&&<Button type="text" size="small" aria-label={collapsed?'展开配置清单':'收起配置清单'} icon={collapsed?<DownOutlined/>:<UpOutlined/>} onClick={()=>g.patch({collapsed:!collapsed})}/>}</Space></header>}
   {!collapsed&&<><p className="guide-boundary">选择已有资源或去对应页面新建。进度按配置重新检查；业务数据仍限本次会话，刷新后可能需要重新准备。</p>
   <div className="guide-checklist-rows">{g.rows.map((row,i)=><div className={`guide-checklist-row guide-status-${row.status}`} key={row.id} data-guide-step={row.id}>
    <span className="guide-step-index">{row.status==='done'?<CheckOutlined/>:i+1}</span><div className="guide-step-content"><div className="guide-step-title"><strong>{row.title}</strong><span>{row.status==='done'?'演练已完成':row.status==='skipped'?'稍后配置':'待完成'}</span></div><p title={row.detail}>{row.detail}</p></div>
