@@ -64,7 +64,7 @@ export function setThemeQuickOption(custom:SystemThemeCustom,key:ThemeQuickKey,v
  if(!themeQuickOptions[key].options.some(o=>o.value===value))throw Error('请选择提供的外观预设。');
  const appearance={...custom.appearance};
  // 没有字号覆盖时锁定原字号，避免切换密度让紧凑算法隐式改变文字大小。
- if(key==='density'&&appearance.font_size===undefined)appearance.font_size=appearance.density?13:12;
+ if(key==='density'&&appearance.font_size===undefined)appearance.font_size=themeAppearanceDefaults.font_size;
  return {...custom,appearance:{...appearance,[key]:value}};
 }
 /** 将历史数值就近显示为档位，仅用于回显，不自动修改保存值。 */
@@ -73,7 +73,7 @@ export function themeQuickValue(custom:SystemThemeCustom,key:ThemeQuickKey):stri
  if(themeQuickOptions[key].options.some(o=>o.value===value))return value!;
  if(key==='code_font_family')return codeFontOptions.find(f=>f.value===value)?.value||'jetbrains_mono';
  if(key==='font_family')return resolveThemeFontId(a.font_family);
- if(key==='font_size'&&value===undefined)return a.density?14:12;
+ if(key==='font_size'&&value===undefined)return 14;
  if(key==='font_size')return typeof value==='number'&&value<=12?12:typeof value==='number'&&value>=16?16:14;
  if(key==='border_radius')return typeof value==='number'&&value>=10?12:7;
  if(key==='shadow')return value==='standard'?'soft':'none';

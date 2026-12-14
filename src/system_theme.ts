@@ -1,22 +1,25 @@
+import {parseThemeLayout,type ThemeLayout} from './theme_layout.ts';
 import {classifyColorFamily,type ColorFamily} from './color_family.ts';
 import {parseThemeAppearance,themeQuickAppearance,type ThemeAppearance} from './theme_customization.ts';
-import {parseThemeLayout,type ThemeLayout} from './theme_layout.ts';
 import {independentSidebar} from './theme_palette_rules.ts';
 import legacyCombinationData from './vendor/theme_combinations_legacy_v175.json' with {type:'json'};
 import combinationData from './vendor/theme_combinations.json' with {type:'json'};
 import interfaceRecipes from './vendor/interface_theme_recipes.json' with {type:'json'};
 import traditionalColors from './vendor/traditional_742/colors.json' with {type:'json'};
 
+import {resolveConsoleStyle,type ConsoleStyle} from './console_style.ts';
+export {consoleStyles,defaultConsoleStyle,type ConsoleStyle} from './console_style.ts';
+
 export type SystemThemeMode='light'|'dark'|'system';
 export type SystemThemeCustom={name:string;primary:string;background:string;sidebar:string;sidebar_style:'tinted'|'light'|'dark';palette_version?:2|3;palette_family?:ColorFamily;ui_reference?:string;appearance?:ThemeAppearance};
-export type SystemThemeSettings={schema_version:1;preset_id:string;mode:SystemThemeMode;custom?:SystemThemeCustom;quick_layout?:ThemeLayout;quick_appearance?:ThemeAppearance};
+export type SystemThemeSettings={schema_version:1;preset_id:string;mode:SystemThemeMode;visual_style?:ConsoleStyle;custom?:SystemThemeCustom;quick_layout?:ThemeLayout;quick_appearance?:ThemeAppearance};
 export type SystemThemeColors={bg:string;surface:string;surface2:string;text:string;muted:string;line:string;soft:string;primary:string;primaryText:string;sidebar:string;sidebarInk:string;sidebarSelected:string;sidebarSelectedInk?:string;topbar:string;anchor:string};
 export const systemThemeKey='tinybot.system-theme.v1';
 /** 主题主色仅引用完整传统色表，不修改颜色资产或机器人形象配置。 */
 export type SystemThemePreset={id:string;name:string;description:string;color_id:string;family:string;sidebar_style:SystemThemeCustom['sidebar_style'];color_family?:ColorFamily;palette?:SystemThemeCustom;source?:{label:string;url:string;colors:string[];likes?:number;observed_at?:string;adaptation:string}};
 const legacySystemThemes=[
  {id:'jilan',name:'霁蓝',description:'澄澈蓝意，沉静有序',color_id:'traditional742-695',family:'山水青蓝',sidebar_style:'dark'},
- {id:'default',name:'TinyBot 经典',description:'薄荷映白，清爽如初',color_id:'',family:'经典风格',sidebar_style:'tinted'},
+ {id:'default',name:'Agent Admin 经典',description:'薄荷映白，清爽如初',color_id:'',family:'经典风格',sidebar_style:'tinted'},
  {id:'guanlv',name:'官绿',description:'草木青绿，柔和舒展',color_id:'traditional742-652',family:'草木青绿',sidebar_style:'tinted'},
  {id:'zhusha',name:'朱砂',description:'朱红点睛，暖白留境',color_id:'traditional742-607',family:'东方暖色',sidebar_style:'light'},
  {id:'yuebai',name:'月白',description:'淡雅素净，青灰相映',color_id:'traditional742-424',family:'清雅素色',sidebar_style:'tinted'},
@@ -46,6 +49,10 @@ export const interfaceSystemThemes:SystemThemePreset[]=interfaceRecipes.map(r=>(
 export const systemThemes:SystemThemePreset[]=[...legacySystemThemes,...legacyCombinationData.filter(t=>!legacySystemThemes.some(old=>old.id===t.id)).map(mapCombination),...recommendedSystemThemes.filter(t=>!legacySystemThemes.some(old=>old.id===t.id)),...interfaceSystemThemes];
 export const classicSystemTheme=systemThemes.find(t=>t.id==='default')!;
 export function defaultSystemTheme():SystemThemeSettings{return {schema_version:1,preset_id:'jilan',mode:'light'};}
+export function systemThemeName(settings:SystemThemeSettings,t:(key:string)=>string):string{
+ if(settings.preset_id==='custom')return settings.custom?.name||t('我的主题');
+ return t(systemThemes.find(theme=>theme.id===settings.preset_id)?.name||'霁蓝');
+}
 export function resolveSystemMode(mode:SystemThemeMode,systemDark:boolean):'light'|'dark'{return mode==='system'?(systemDark?'dark':'light'):mode;}
 const hexPattern=/^#[\da-f]{6}$/i;
 const channels=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
@@ -115,12 +122,9 @@ export function parseSystemTheme(raw:string):SystemThemeSettings{
   const appearance=parseThemeAppearance(c.appearance);if(appearance)custom.appearance=appearance;
  }
  if(v.preset_id==='custom'&&!custom)throw Error('缺少自定义主题的颜色设置。');
+ const style=v.visual_style===undefined?undefined:resolveConsoleStyle(v.visual_style);
  const quick_layout=parseThemeLayout(v.quick_layout),quick_appearance=v.quick_appearance===undefined?undefined:(parseThemeAppearance(v.quick_appearance)||{});
- return {schema_version:1,preset_id:v.preset_id as string,mode:v.mode as SystemThemeMode,...(custom?{custom}:{}),...(quick_layout?{quick_layout}:{}),...(quick_appearance!==undefined?{quick_appearance}:{})};
-}
-/** 快捷外观只覆盖视觉值，不改写保留的个人主题定义。 */
-export function systemThemeAppearance(settings:SystemThemeSettings):ThemeAppearance|undefined{
- return settings.quick_appearance!==undefined?settings.quick_appearance:settings.preset_id==='custom'?settings.custom?.appearance:undefined;
+ return {schema_version:1,preset_id:v.preset_id as string,mode:v.mode as SystemThemeMode,...(style?{visual_style:style.id}:{}),...(custom?{custom}:{}),...(quick_layout?{quick_layout}:{}),...(quick_appearance!==undefined?{quick_appearance}:{})};
 }
 type ThemeStorage={getItem:(key:string)=>string|null;setItem:(key:string,value:string)=>void};
 /** 读取失败保留原始数据，不在初始化时自动修复或覆盖。 */
@@ -131,3 +135,9 @@ export function readSystemTheme(storage:Pick<ThemeStorage,'getItem'>):{settings:
 export function writeSystemTheme(storage:ThemeStorage,settings:SystemThemeSettings):void{const validated=parseSystemTheme(JSON.stringify(settings));storage.setItem(systemThemeKey,JSON.stringify(validated));}
 /** 全部变量来自受控颜色；不会读取、替换或清理机器人存储。 */
 export function systemThemeVariables(t:SystemThemeColors):Record<string,string>{return {'--bg':t.bg,'--surface':t.surface,'--surface-2':t.surface2,'--text':t.text,'--muted':t.muted,'--line':t.line,'--soft':t.soft,'--accent':t.primary,'--primary-text':t.primaryText,'--sidebar-surface':t.sidebar,'--sidebar-ink':t.sidebarInk,'--sidebar-selected':t.sidebarSelected,'--sidebar-accent':readable(t.primary,t.sidebar),'--topbar-surface':t.topbar,'--brand-green':t.primary,'--focus':readable(t.primary,t.bg,3),'--border-hover':mixThemeColor(t.line,t.primary,.35)};}
+
+/** 快捷外观独立于配色，自定义主题的原始配置保留。 */
+export function systemThemeAppearance(settings:SystemThemeSettings):ThemeAppearance|undefined{
+ const original=settings.preset_id==='custom'?settings.custom?.appearance:undefined;
+ return settings.quick_appearance!==undefined?settings.quick_appearance:original;
+}

@@ -19,17 +19,17 @@ export function roleVoiceIssue(a:Agent,assets:Parameters<typeof voicesForModel>[
  return '';
 }
 export const mappedRole:Record<string,string>={VAD:'VAD',ASR:'ASR',SLM:'SLM',VLLM:'VLLM',Intent:'意图'};
-export function roleAbilitySummary(a:Agent,key:string,connections:{id:string;name:string;model:string}[],assets:Parameters<typeof voicesForModel>[1]){
+export function roleAbilitySummary(a:Agent,key:string,connections:{id:string;name:string;model:string}[],assets:Parameters<typeof voicesForModel>[1],t:(value:string)=>string=value=>value){
  const r=cloneAgentRuntime(a.runtime),p=cloneRoleProfile(a.profile),tts=ttsModels.find(m=>m.id===r.ttsModel);
- if(p.disabledAbilities.includes(key))return {value:'未启用',state:'可选能力'};
- if(key==='Mem')return {value:r.memoryMode,state:r.memoryMode==='无记忆'?'不保留记忆':'角色独立'};
- if(key==='TTS')return {value:tts?`${tts.provider} · ${tts.displayName||tts.modelId}`:'未选择语音模型',state:tts?'目录预设':'待配置'};
- if(key==='Voice'){const voice=tts&&voicesForModel(tts,assets).find(v=>v.key===r.voice);return {value:voice?.name||'未选择兼容音色',state:roleUsesVoice(a)?voice?'音色配置':'待配置':'TTS未启用'};}
- if(key==='Lang')return {value:r.language,state:'对话策略'};
+ if(p.disabledAbilities.includes(key))return {value:t('未启用'),state:t('可选能力')};
+ if(key==='Mem')return {value:t(r.memoryMode),state:r.memoryMode==='无记忆'?t('不保留记忆'):t('角色独立')};
+ if(key==='TTS')return {value:tts?`${tts.provider} · ${tts.displayName||tts.modelId}`:t('未选择语音模型'),state:tts?t('目录预设'):t('待配置')};
+ if(key==='Voice'){const voice=tts&&voicesForModel(tts,assets).find(v=>v.key===r.voice);return {value:voice?.name||t('未选择兼容音色'),state:roleUsesVoice(a)?voice?t('音色配置'):t('待配置'):t('TTS未启用')};}
+ if(key==='Lang')return {value:t(r.language),state:t('对话策略')};
  const id=key==='LLM'?a.model:r.bindings[mappedRole[key]],m=connections.find(x=>x.id===id);
  if(m)return {value:m.model,state:m.name};
- if(key==='Intent')return {value:'主模型意图路由',state:'跟随 LLM'};
- return {value:'未选择方案',state:'待配置'};
+ if(key==='Intent')return {value:t('主模型意图路由'),state:t('跟随 LLM')};
+ return {value:t('未选择方案'),state:t('待配置')};
 }
 
 /** 判断独立试聊是否临时覆盖角色发布声音，不把默认配置误标成临时改动。 */

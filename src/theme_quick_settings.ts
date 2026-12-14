@@ -27,8 +27,10 @@ export function writeQuickThemeIds(storage:{setItem:(key:string,value:string)=>v
 /** 复用系统主题定义；自定义主题带入其已保存外观，不改写原定义。 */
 export function selectQuickTheme(settings:SystemThemeSettings,id:string):SystemThemeSettings{
  if(id==='custom'&&!settings.custom||id!=='custom'&&!systemThemes.some(t=>t.id===id))throw Error('快捷主题不存在。');
- const appearance=id==='custom'?(settings.custom?.appearance||{}):systemThemeAppearance(settings);
- return {...settings,preset_id:id,...(appearance?{quick_appearance:structuredClone(appearance)}:{})};
+ const appearance=structuredClone(id==='custom'?(settings.custom?.appearance||{}):systemThemeAppearance(settings));
+ // 颜色属于原主题。保留排版、圆角、密度等个人偏好，切回自定义时恢复两套明暗配色。
+ if(appearance&&id!=='custom'&&id!==settings.preset_id)delete appearance.colors;
+ return {...settings,preset_id:id,...(appearance?{quick_appearance:appearance}:{})};
 }
 
 /** 快捷外观保存完整覆盖快照；Auto 能清除生效值而不删除原自定义定义。 */

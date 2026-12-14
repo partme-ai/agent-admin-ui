@@ -1,0 +1,84 @@
+/* 展开状态由按钮和面板共享。收起时立即移出键盘导航，内容高度由网格计算。 */
+.workbench-setup .setup-toggle[aria-expanded=true] > .anticon-down {rotate:180deg}
+.workbench-intro .setup-panel {display:grid;grid-template-rows:1fr}
+.workbench-intro .setup-panel > div {min-height:0;overflow:hidden}
+.workbench-intro .setup-panel[inert] {grid-template-rows:0fr;opacity:0;visibility:hidden}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* 只提示新页面的起点，不移动内容容器、浮层或输入焦点。 */
+  .buddy-shell .page-header .page-heading {
+    animation:console-arrive var(--motion-enter) var(--motion-ease-out);
+  }
+  @keyframes console-arrive {from {opacity:.45;translate:0 4px}}
+
+  /* 清单和箭头保持同一进度，反向点击时由浏览器从当前位置接续。 */
+  .workbench-intro .onboarding-checklist {
+    --setup-duration:var(--motion-reveal);
+  }
+  .workbench-intro .onboarding-checklist.is-collapsed {
+    --setup-duration:calc((var(--motion-reveal) + var(--motion-enter)) / 2);
+  }
+  .workbench-setup .setup-toggle > .anticon-down {
+    transition:rotate var(--setup-duration) var(--motion-ease-in-out);
+  }
+  .workbench-intro .setup-panel {
+    transition:grid-template-rows var(--setup-duration) var(--motion-ease-in-out),
+               opacity var(--setup-duration) var(--motion-ease-out),
+               visibility var(--setup-duration) linear;
+  }
+  .workbench-intro .setup-panel[inert] {
+    transition-timing-function:var(--motion-ease-in-out),ease-in,linear;
+  }
+
+  /* 统计数值直接呈现，曲线和柱形分别沿时间轴、基线展开。 */
+  .home-workbench .spark[data-chart=curve] {
+    animation:console-curve var(--motion-reveal) var(--motion-ease-out);
+  }
+  .home-workbench .spark[data-chart=bars] g > rect:last-child {
+    transform-box:fill-box;
+    transform-origin:bottom;
+    animation:console-bars var(--motion-reveal) var(--motion-ease-out);
+  }
+  @keyframes console-curve {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+  @keyframes console-bars {from {scale:1 .08}}
+
+  .workbench-scene[data-switched=true] .pod .agent-emblem,
+  .workbench-scene[data-switched=true] .agent-summary > * {
+    animation:console-agent var(--motion-enter) var(--motion-ease-out);
+  }
+  @keyframes console-agent {from {opacity:.25;translate:4px 0}}
+  .workbench-scene .telemetry > div button::before {
+    transition:scale var(--motion-enter) var(--motion-ease-out),background-color var(--motion-feedback);
+  }
+  .workbench-scene .telemetry > div button[aria-pressed=false]::before {scale:.72 1}
+  .workbench-scene .pod .agent-emblem {transition:translate var(--motion-enter) var(--motion-ease-out)}
+  .workbench-scene .pod:focus-visible img {translate:0 -2px}
+
+  .provider-detail-identity {
+    animation:console-detail var(--motion-enter) var(--motion-ease-out);
+  }
+  .hardware-media-zoom > img {
+    animation:console-photo var(--motion-enter) var(--motion-ease-out);
+  }
+  @keyframes console-detail {from {opacity:.45;translate:0 3px}}
+  @keyframes console-photo {from {opacity:.5;scale:.975}}
+
+  /* 操作反馈只落在按钮内容和当前选中项上，保留 antd 的按钮、输入框和浮层过渡。 */
+  .buddy-shell .ant-btn .anticon-arrow-right {
+    transition:translate var(--motion-feedback) var(--motion-ease-out);
+  }
+  :root[dir=rtl] .buddy-shell {--forward-offset:-2px}
+  .buddy-shell .ant-btn:enabled:focus-visible .anticon-arrow-right {translate:var(--forward-offset,2px)}
+  .buddy-shell .overview-tile > div, .buddy-shell .ant-btn-primary > span:not(.ant-btn-icon) {
+    transition:scale var(--motion-feedback) var(--motion-ease-out);
+  }
+  .buddy-shell .overview-tile:enabled:active > div,
+  .buddy-shell .ant-btn-primary:enabled:active > span:not(.ant-btn-icon) {scale:.96}
+  .qtheme-check .anticon {animation:console-confirm var(--motion-enter) var(--motion-ease-out)}
+  @keyframes console-confirm {from {opacity:.25;scale:.6}}
+
+  @media (hover:hover) and (pointer:fine) {
+    .workbench-scene .pod:hover .agent-emblem {translate:0 -2px}
+    .buddy-shell .ant-btn:enabled:hover .anticon-arrow-right {translate:var(--forward-offset,2px)}
+  }
+}

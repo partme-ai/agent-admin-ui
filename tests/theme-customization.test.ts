@@ -31,8 +31,8 @@ test('文字与边框按模式修改，其他模式与原对象不受影响，�
 test('高级字号、行高、边框、圆角、阴影和密度贯通实际Token及导航，触控高度保底',()=>{
  const s=parseSystemTheme(JSON.stringify(settings({font_size:16,line_height:1.8,border_width:2,border_style:'dashed',border_radius:14,shadow:'strong',density:'spacious',colors:{light:{text:'#273044',heading:'#171F33',secondary:'#556070',border:'#778899'}}})));
  const cfg=systemThemeConfig(s,'light','desktop'),t=theme.getDesignToken(cfg);
- assert.equal(t.fontSize,16);assert.equal(t.lineHeight,1.8);assert.equal(t.colorText,'#273044');assert.equal(t.colorTextHeading,'#171F33');assert.equal(t.colorBorder,'#778899');
- assert.equal(t.lineWidth,2);assert.equal(t.lineType,'dashed');assert.equal(t.borderRadius,14);assert.notEqual(t.boxShadow,'none');assert.equal(t.controlHeight,36);
+ assert.equal(t.fontSize,16);assert.equal(themeVariablesFromToken(t,resolveThemeColors(s,'light','desktop'),s.custom?.appearance)['--console-line-height'],'1.8');assert.equal(t.colorText,'#273044');assert.equal(t.colorTextHeading,'#171F33');assert.equal(t.colorBorder,'#778899');
+ assert.equal(t.lineWidth,2);assert.equal(t.lineType,'dashed');assert.equal(t.borderRadius,14);assert.notEqual(t.boxShadow,'none');assert.equal(t.controlHeight,32);assert.equal(t.controlHeightSM,28);
  const c=resolveThemeColors(s,'light','desktop'),v=themeVariablesFromToken(t,c);assert.equal(v['--console-radius'],t.borderRadius+'px');assert.equal(v['--console-card-shadow'],t.boxShadowTertiary);
  assert.equal(navigationThemeConfig(c,'light','desktop','sidebar',s.custom?.appearance).components?.Menu?.itemHeight,42);
  for(const density of ['compact','comfortable','spacious'])for(const device of ['tablet','mobile'] as const){const x=theme.getDesignToken(systemThemeConfig(parseSystemTheme(JSON.stringify(settings({density}))), 'light',device));assert.ok(x.controlHeight>=40);}
