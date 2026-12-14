@@ -12,37 +12,12 @@
   --wash:color-mix(in srgb,var(--tone) 10%,var(--surface));
 }
 .home-workbench .overview-tile{--tint:var(--tone);overflow:hidden}
-.metric-waves {
-  position:absolute;
-  inset-inline-end:0;
-  bottom:0;
-  width:62%;
-  height:81%;
-  fill:none;
-  stroke:var(--tint);
-  stroke-width:1;
-  opacity:.26;
-  pointer-events:none;
-  mask-image:linear-gradient(90deg,transparent,#000 87%);
-}
-[dir=rtl] .metric-waves {transform:scaleX(-1)}
-.buddy-shell .overview-tile>div {position:relative;z-index:1}
-:root[data-console-style=minimal] .metric-waves{opacity:.12}
 .home-agent-card[data-published] .quiet-tag {
   --state:var(--status-warning);
   background:color-mix(in srgb,var(--state) 12%,var(--surface));
   color:color-mix(in srgb,var(--state) 42%,var(--text));
 }
 .home-agent-card[data-published=true] .quiet-tag {--state:var(--status-success)}
-@media (hover:hover) and (pointer:fine) {
-  .overview-tile:hover .metric-waves {opacity:.44}
-}
-@media (prefers-reduced-motion:no-preference) {
-  .metric-waves {transition:opacity .2s ease}
-}
-@media (forced-colors:active) {
-  .metric-waves {display:none}
-}
 
 .buddy-shell .guide-checklist-row:not(.guide-status-done) .guide-step-index,
 .buddy-shell .provider-list-item[aria-pressed=true] .provider-mark,
@@ -84,49 +59,11 @@
 .setup-track [data-status=done] {background:var(--status-success)}
 .setup-track [data-status=skipped] {background:var(--status-warning)}
 
-.home-workbench .metric-emblem {
-  position:absolute;
-  z-index:1;
-  pointer-events:none;
-  inset-block-start:12px;
-  inset-inline-end:16px;
-  display:grid;
-  place-items:center;
-  width:30px;
-  height:30px;
-  font-size:17px;
-  color:color-mix(in srgb,var(--tint) 74%,var(--text));
-}
-.metric-emblem::before,.metric-emblem::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:9px;
-}
-.metric-emblem::before {
-  background:linear-gradient(145deg,var(--tint),color-mix(in srgb,var(--tint) 32%,var(--surface)));
-  transform:translate(3px,-2px) rotate(13deg);
-  opacity:.72;
-}
-.metric-emblem::after {
-  background:linear-gradient(125deg,color-mix(in srgb,var(--surface) 95%,transparent),color-mix(in srgb,var(--surface) 56%,transparent));
-  border:1px solid color-mix(in srgb,var(--tint) 19%,var(--surface));
-  box-shadow:inset 0 1px #ffffff52,0 3px 7px color-mix(in srgb,var(--tint) 12%,transparent);
-}
-.metric-emblem .anticon {position:relative;z-index:1}
-.home-workbench .overview-tile {container-type:inline-size}
-@container (width < 170px) {
-  .home-workbench .metric-emblem {width:23px;height:23px;font-size:14px;inset-inline-end:12px}
-}
-@container (width < 115px) {
-  .home-workbench .metric-emblem {display:none}
-}
 .buddy-shell .home-workbench .home-agent-card .card-description {
   color:color-mix(in srgb,var(--muted) 72%,var(--text));
 }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
-  .metric-emblem::before,.home-workbench .card-bottom .anticon-arrow-right {transition:transform .2s ease}
-  .overview-tile:hover .metric-emblem::before {transform:translate(5px,-3px) rotate(22deg)}
+  .home-workbench .card-bottom .anticon-arrow-right {transition:transform .2s ease}
   .home-workbench .card-bottom button:hover .anticon-arrow-right {transform:translateX(2px)}
 }
 
@@ -154,8 +91,6 @@
   fill-opacity:.05;stroke-opacity:.2;
 }
 
-:root:not([data-console-style=frosted]) .metric-emblem::before,
-:root:not([data-console-style=frosted]) .metric-emblem::after,
 :root[data-console-style=minimal] .market-portrait::before {display:none}
 :root[data-console-style=minimal] .buddy-shell .market-card .market-portrait{background:var(--wash)}
 :root[data-console-style=tech] .kw-cover-art {stroke-opacity:.38;fill-opacity:.08}

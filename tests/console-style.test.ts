@@ -1,9 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {consoleStyles,defaultConsoleStyle,defaultSystemTheme,parseSystemTheme,readSystemTheme,writeSystemTheme,systemThemeKey,buildSystemTheme} from '../src/system_theme.ts';
+import {consoleStyles,defaultConsoleStyle,defaultSystemTheme,parseSystemTheme,readSystemTheme,writeSystemTheme,systemThemeKey,buildSystemTheme,systemThemeAppearance,type SystemThemeSettings} from '../src/system_theme.ts';
 import {selectQuickTheme,resetQuickSettings,setQuickAppearance} from '../src/theme_quick_settings.ts';
 import {updateThemeLayout} from '../src/theme_layout.ts';
-import {systemThemeConfig} from '../src/antd_theme.ts';
+import {theme} from 'antd';
+import {systemThemeConfig,themeVariablesFromToken} from '../src/antd_theme.ts';
+
+function renderedColors(settings:SystemThemeSettings,mode:'light'|'dark'){
+ const token=theme.getDesignToken(systemThemeConfig(settings,mode,'desktop'));
+ return themeVariablesFromToken(token,buildSystemTheme(settings,mode),systemThemeAppearance(settings),mode);
+}
+
+test('边线随同一主题的主色变化，三种材质下颜色一致',()=>{
+ for(const mode of ['light','dark'] as const){
+  const borders=new Set<string>();
+  for(const preset_id of ['interface-elegant-luxury','interface-nature','jilan','interface-graphite']){
+   const settings={...defaultSystemTheme(),preset_id};
+   const vars=renderedColors(settings,mode);
+   const edge=vars['--panel-border'];
+   assert.match(edge,/^#[0-9a-f]{6}$/i);
+   assert.notEqual(edge,vars['--line']);
+   assert.notEqual(edge,vars['--accent']);
+   if(preset_id==='interface-graphite')assert.equal(new Set(edge.match(/\w\w/g)).size,1);
+   borders.add(edge);
+   for(const {id} of consoleStyles)assert.deepEqual(renderedColors({...settings,visual_style:id},mode),vars);
+  }
+  assert.equal(borders.size,4);
+ }
+});
+
+test('自定义明暗边框优先，切换预设释放颜色覆盖，回切恢复原值',()=>{
+ const custom={name:'双模式',primary:'#c55014',background:'#fffafa',sidebar:'#422310',sidebar_style:'dark' as const,
+  appearance:{font_size:14,density:'compact' as const,colors:{light:{border:'#913701',text:'#443300'},dark:{border:'#f8a95f',text:'#f2efe1'}}}};
+ const initial=selectQuickTheme({...defaultSystemTheme(),visual_style:'tech',custom},'custom');
+ const selected=selectQuickTheme(initial,'jilan');
+ assert.equal(selected.visual_style,'tech');
+ assert.equal(selected.quick_appearance?.font_size,14);
+ assert.equal(selected.quick_appearance?.density,'compact');
+ const restored=selectQuickTheme(parseSystemTheme(JSON.stringify(selected)),'custom');
+ for(const mode of ['light','dark'] as const){
+  const wanted=custom.appearance.colors[mode].border;
+  for(const {id} of consoleStyles){
+   const vars=renderedColors({...restored,visual_style:id},mode);
+   assert.equal(vars['--line'],wanted);
+   assert.equal(vars['--panel-border'],wanted);
+  }
+  for(const role of ['--panel-border','--text','--line','--accent']){
+   assert.equal(renderedColors(selected,mode)[role],renderedColors({...defaultSystemTheme(),preset_id:'jilan'},mode)[role]);
+  }
+ }
+});
 
 test('三种风格跨主题、明暗模式和重载保留，配色和紧凑控件尺寸独立',()=>{
  const values=new Map<string,string>();

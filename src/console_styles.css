@@ -1,99 +1,157 @@
 /* 所有管理端路由复用同一个外壳。控件尺寸、密度、明暗和配色由 antd 主题提供。 */
-:root:is([data-console-style=minimal],[data-console-style=frosted]) .glass-console .sidebar .ant-menu-item-selected {
+:root[data-console-style=minimal] .glass-console .sidebar .ant-menu-item-selected {
   box-shadow: inset 3px 0 var(--sidebar-accent);
 }
-:root:is([data-console-style=minimal],[data-console-style=frosted])[dir=rtl] .glass-console .sidebar .ant-menu-item-selected {
+:root[data-console-style=minimal][dir=rtl] .glass-console .sidebar .ant-menu-item-selected {
   box-shadow: inset -3px 0 var(--sidebar-accent);
 }
 
 :root[data-console-style=minimal] .buddy-shell.glass-console {
   --panel-finish:0 1px 3px color-mix(in srgb,var(--text) 5%,transparent);
-  background:color-mix(in srgb,var(--accent) 3%,var(--bg));
 }
 
-/* 只在导航与浮层采样背后的颜色，正文卡片用浅色填充，避免多重模糊。 */
-:root[data-console-style=frosted] {
-  --glass-glint: color-mix(in srgb, var(--surface) 85%, transparent);
-  --glass-hue: color-mix(in srgb, var(--accent) 30%, var(--status-success));
+/* 玻璃只用于确实有下层内容的区域。普通卡片、表单和侧栏使用原主题实色。 */
+:root[data-console-style=frosted],.style-swatch[data-sample=frosted] {
+  --glass-glint:color-mix(in srgb,var(--highlight) var(--glint-opacity),transparent);
+  --glass-lip:inset 0 1px color-mix(in srgb,var(--glass-glint) 72%,transparent);
+  --glass-shadow:0 2px 6px -3px color-mix(in srgb,var(--shade) 20%,transparent);
+  --glass-tint:color-mix(in srgb,var(--surface) 94%,var(--accent));
+  --glass-face:var(--glass-tint);
+  --glass-bar:var(--topbar-surface);
+  --glass-layer:linear-gradient(to bottom,color-mix(in srgb,var(--glass-glint) 40%,transparent),transparent);
+  --glass-focus:radial-gradient(ellipse 48% 124px at 80% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent),
+    linear-gradient(110deg,var(--surface) 20%,var(--glass-tint));
+  --glass-filter:none;
+  --glass-mask:var(--shade);
+  --glass-mask-filter:none;
 }
-:root[data-console-style=frosted][data-theme=dark] {
-  --glass-glint: color-mix(in srgb, var(--text) 12%, transparent);
+
+/* 优先使用实色回退，只有允许透明且浏览器支持时才让内容从顶栏下方滚过。 */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+  @media not (prefers-reduced-transparency:reduce) {
+    :root[data-console-style=frosted],.style-swatch[data-sample=frosted] {
+      --glass-face:color-mix(in srgb,var(--surface) 74%,transparent);
+      --glass-bar:color-mix(in srgb,var(--topbar-surface) 78%,transparent);
+      --glass-filter:blur(16px) saturate(115%);
+      --glass-mask:color-mix(in srgb,var(--shade) 32%,transparent);
+      --glass-mask-filter:blur(4px);
+    }
+    /* 带吸顶编辑器的页面保留原有滚动边界。 */
+    :root[data-console-style=frosted] .buddy-shell .main-scroll:not(:has(
+      .emotion-inspector,.character-editor-preview,.grok-native-preview,.model-config-review:not(.model-config-embedded *),.theme-custom-settings
+    )) {
+      margin-block-start:calc(-1 * var(--shell-header-height));
+      padding-block-start:var(--shell-header-height);
+      scroll-padding-block-start:var(--shell-header-height);
+    }
+  }
 }
 :root[data-console-style=frosted] .buddy-shell.glass-console {
-  --admin-panel:color-mix(in srgb,var(--surface) 86%,transparent);
-  --admin-edge:color-mix(in srgb,var(--line) 68%,var(--glass-glint));
-  --admin-field:var(--surface);
-  --glass-filter:blur(22px) saturate(145%);
-  --panel-finish:0 3px 12px color-mix(in srgb,var(--text) 5%,transparent),inset 0 1px var(--glass-glint);
-  background:
-    radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 55%),
-    radial-gradient(ellipse at 96% 15%,color-mix(in srgb,var(--glass-hue) 18%,transparent),transparent 52%),
-    radial-gradient(ellipse at 55% 95%,color-mix(in srgb,var(--status-warning) 10%,transparent),transparent 55%),var(--bg);
+  --panel-finish:inset 0 1px color-mix(in srgb,var(--glass-glint) 36%,transparent),var(--glass-shadow);
 }
-:root[data-console-style=frosted] .buddy-shell.glass-console .sidebar {
-  background:color-mix(in srgb,var(--sidebar-surface) 85%,transparent);
+:root[data-console-style=tech] .buddy-shell .sidebar-brand-row::before {
+  background:transparent;
+}
+/* antd 深色菜单默认把选中项的前景色也用于没有选中底色的父菜单。 */
+:root[data-console-style=frosted] .glass-console .sidebar .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color:var(--sidebar-ink);
+}
+:root[data-console-style=frosted] .buddy-shell.glass-console .sidebar .ant-menu-item-selected {
+  background:var(--sidebar-selected);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sidebar-ink) 12%,transparent);
 }
 :root[data-console-style=frosted] .buddy-shell.glass-console :is(.topbar,.bottom-nav) {
-  background:color-mix(in srgb,var(--topbar-surface) 63%,transparent);
-}
-:root[data-console-style=frosted] .buddy-shell.glass-console :is(.sidebar,.topbar,.bottom-nav) {
+  position:relative;
+  z-index:12;
+  background:var(--glass-bar);
+  border-color:var(--admin-edge);
+  box-shadow:var(--glass-lip);
   backdrop-filter:var(--glass-filter);
   -webkit-backdrop-filter:var(--glass-filter);
-  box-shadow:inset 0 1px color-mix(in srgb,var(--glass-glint) 35%,transparent),0 1px 6px color-mix(in srgb,var(--text) 4%,transparent);
 }
-:root[data-console-style=frosted] :is(.ant-drawer-section,.ant-modal-container,.ant-popover-container) {
-  background:color-mix(in srgb,var(--popup-surface) 82%,transparent);
-  backdrop-filter:blur(28px) saturate(150%);
-  -webkit-backdrop-filter:blur(28px) saturate(150%);
-  outline:1px solid var(--glass-glint);outline-offset:-1px;
+/* 在遮罩上柔化下层，抽屉和对话框的表单不再叠加透明背景。 */
+:root[data-console-style=frosted]:has(.glass-console) :is(.ant-drawer-mask,.ant-modal-mask) {
+  background:var(--glass-mask);
+  backdrop-filter:var(--glass-mask-filter);
+  -webkit-backdrop-filter:var(--glass-mask-filter);
 }
-:root:is([data-console-style=minimal],[data-console-style=frosted]) .buddy-shell :is(.agent-card,.overview-tile):nth-child(4n+2) {--tile-tone:var(--status-success)}
-:root:is([data-console-style=minimal],[data-console-style=frosted]) .buddy-shell :is(.agent-card,.overview-tile):nth-child(4n+3) {--tile-tone:var(--status-warning)}
-:root:is([data-console-style=minimal],[data-console-style=frosted]) .buddy-shell :is(.agent-card,.overview-tile):nth-child(4n+4) {--tile-tone:color-mix(in srgb,var(--status-error),var(--accent))}
-:root:is([data-console-style=minimal],[data-console-style=frosted]) .buddy-shell .page-content .tile-icon {
+:root[data-console-style=frosted]:has(.glass-console) :is(.ant-drawer-section,.ant-modal-container) {
+  background:var(--popup-surface);
+}
+:root[data-console-style=frosted] .buddy-shell.glass-console .ant-btn-primary:not(:disabled,.ant-btn-disabled,.ant-btn-color-dangerous) {
+  box-shadow:inset 0 1px color-mix(in srgb,var(--highlight) 14%,transparent),var(--glass-shadow);
+}
+.buddy-shell .agent-card:nth-child(4n+2) {--tile-tone:var(--chart-2)}
+.buddy-shell .agent-card:nth-child(4n+3) {--tile-tone:var(--chart-3)}
+.buddy-shell .agent-card:nth-child(4n+4) {--tile-tone:var(--chart-4)}
+.buddy-shell.glass-console .page-content .tile-icon {
   color:var(--tile-tone,var(--accent));
   background:color-mix(in srgb,currentColor 12%,transparent);
   box-shadow:inset 0 1px 2px var(--glass-glint,transparent);
 }
 
-/* 网格、字符流与仪表线条只装饰背景和图标，不改变表单状态色。 */
-:root[data-console-style=tech] {
-  --matrix:color-mix(in srgb,var(--status-success) 74%,var(--accent));
-  --trace:color-mix(in srgb,var(--matrix) 32%,var(--line));
-  --scan:color-mix(in srgb,var(--matrix) 10%,transparent);
-  --signal:repeating-linear-gradient(112deg,var(--matrix) 0 2px,transparent 2px 5px);
-}
-:root[data-console-style=tech][data-theme=dark] {
-  --matrix:color-mix(in srgb,var(--status-success) 35%,#63ffb1);
-  --scan:color-mix(in srgb,var(--matrix) 7%,transparent);
+/* 光轨和字符使用当前主色，实体边框沿用主题边线。 */
+:root[data-console-style=tech],.style-swatch[data-sample=tech] {
+  --scan:color-mix(in srgb,var(--accent) 9%,transparent);
+  --pulse:color-mix(in srgb,var(--accent) 24%,transparent);
+  --signal:repeating-linear-gradient(112deg,var(--accent) 0 2px,transparent 2px 5px);
 }
 :root[data-console-style=tech] .buddy-shell.glass-console {
-  --admin-edge:var(--trace);
-  --admin-panel:color-mix(in srgb,var(--accent) 3%,var(--surface));
   --panel-finish:inset 0 1px var(--scan);
-  background:
-    linear-gradient(var(--scan) 1px,transparent 1px) 0 0/32px 32px,
-    linear-gradient(90deg,var(--scan) 1px,transparent 1px) 0 0/32px 32px,
-    var(--bg);
+  background:radial-gradient(ellipse at 77% 0%,var(--scan),transparent 52%),var(--bg);
 }
 :root[data-console-style=tech]:not([data-theme-radius]) .buddy-shell .page-content :is(.workbench-intro,.overview-tile,.ant-card,.tile-icon,.stat-tile,.provider-browser,.provider-detail) {
   border-radius:5px;
 }
 :root[data-console-style=tech] .buddy-shell.glass-console :is(.topbar,.bottom-nav) {
-  background:color-mix(in srgb,var(--accent) 4%,var(--topbar-surface));
-  border-color:var(--trace);
+  background:var(--topbar-surface);
+  border-color:var(--panel-border);
+}
+@media (min-width:1000px) {
+  :root[data-console-style=tech] .buddy-shell .topbar-actions {order:1}
+  :root[data-console-style=tech] .buddy-shell .topbar::after {
+    content:"";flex:1;min-width:0;height:8px;
+    background:var(--signal) right center / 18% 6px no-repeat,
+      linear-gradient(90deg,transparent,var(--panel-border)) left center / 80% 1px no-repeat;
+    opacity:.6;
+  }
+}
+:root[data-console-style=tech] .buddy-shell.glass-console .sidebar {
+  background:linear-gradient(var(--scan),transparent 45%),var(--sidebar-surface);
+}
+/* 纹理只能使用菜单剩下的高度。导航需要滚动时这一层自动收为零。 */
+:root[data-console-style=tech] .code-stream {
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  font:600 13px var(--console-code-font-family);
+}
+.sidebar .shell-menu-viewport:has(>.sidebar-rain) {display:flex;flex-direction:column}
+.sidebar .shell-menu-viewport:has(>.sidebar-rain)>.shell-menu {flex:none}
+.sidebar-rain {
+  flex:1;min-height:0;position:relative;overflow:hidden;pointer-events:none;user-select:none;
+  color:color-mix(in srgb,var(--sidebar-ink) 18%,var(--accent));
+  mask-image:linear-gradient(transparent,black 60%);
+}
+.sidebar-rain svg {
+  position:absolute;inset:auto 0 0;width:100%;opacity:.48;
+  mask-image:linear-gradient(transparent,black 80%);
 }
 :root[data-console-style=tech] .buddy-shell .sidebar .ant-menu-item-selected {
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sidebar-accent) 48%,transparent);
+  background:linear-gradient(90deg,var(--pulse),transparent),var(--sidebar-selected);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent);
+}
+:root[data-console-style=tech] .buddy-shell .sidebar .ant-menu-item-selected::before {
+  content:"";position:absolute;inset-inline-start:0;inset-block:20%;width:3px;
+  background:var(--accent);box-shadow:0 0 9px var(--accent);
 }
 :root[data-console-style=tech] .buddy-shell .page-content :is(.stat-tile,.ant-card-hoverable,.provider-detail,.provider-browser) {
-  background-image:linear-gradient(var(--matrix),var(--matrix)),linear-gradient(var(--matrix),var(--matrix)),linear-gradient(115deg,transparent 56%,var(--scan));
-  background-size:12px 2px,2px 12px,100% 100%;
-  background-position:right 7px top,right top 7px,center;
+  background-image:linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent)),linear-gradient(115deg,transparent 60%,var(--scan));
+  background-size:16px 1px,1px 16px,100% 100%;
+  background-position:right 4px top,right top 4px,center;
   background-repeat:no-repeat;
 }
 :root[data-console-style=tech] :is(.ant-drawer-header,.ant-modal-header) {
-  border-color:var(--trace);
+  border-color:var(--panel-border);
   background-image:linear-gradient(110deg,var(--scan),transparent 75%);
 }
 :root[data-console-style=tech] .buddy-shell :is(.page-header h1,.section-heading h2,.ant-card-head-title):before {
@@ -101,16 +159,26 @@
   background:var(--signal);vertical-align:-.02em;
 }
 :root[data-console-style=tech] .buddy-shell .page-content .tile-icon {
-  background:var(--scan);color:var(--matrix);box-shadow:inset 0 0 0 1px var(--trace);
+  box-shadow:inset 0 0 0 1px var(--panel-border);
 }
-:root[data-console-style=tech] .buddy-shell .stat-tile strong {
+:root[data-console-style=tech] .buddy-shell :is(.stat-tile strong,.shell-clock,.provider-model-id) {
   font-family:var(--console-code-font-family);font-variant-numeric:tabular-nums;
 }
 :root[data-console-style=tech] .buddy-shell .stat-tile small {font-family:var(--console-font-family)}
+:root[data-console-style=tech] .buddy-shell .ant-tabs-ink-bar {
+  box-shadow:0 1px 6px var(--pulse);
+  background-image:linear-gradient(90deg,transparent 52%,var(--accent));
+}
+:root[data-console-style=tech] .buddy-shell .provider-list-item[aria-pressed=true] {
+  border-color:var(--accent);background:var(--scan);
+  box-shadow:inset 3px 0 var(--accent);
+}
 
-@media (prefers-reduced-transparency:reduce){
-  :root[data-console-style=frosted] .buddy-shell.glass-console {--glass-filter:none;--admin-panel:var(--surface)}
-  :root[data-console-style=frosted] .buddy-shell.glass-console .sidebar{background:var(--sidebar-surface)}
-  :root[data-console-style=frosted] .buddy-shell.glass-console :is(.topbar,.bottom-nav){background:var(--topbar-surface)}
-  :root[data-console-style=frosted] :is(.ant-drawer-section,.ant-modal-container,.ant-popover-container){background:var(--popup-surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 内嵌的厂商表单沿用所属面板，不叠第二层卡片。 */
+:root:is([data-console-style=tech],[data-console-style=frosted]) .buddy-shell .provider-detail .model-config-embedded .ant-card {
+  background:transparent;box-shadow:none;border-color:transparent;
+}
+:root[data-console-style=frosted] .buddy-shell .provider-list-item[aria-pressed=true] {
+  background:var(--glass-tint);
+  box-shadow:var(--glass-lip);
 }

@@ -15,10 +15,10 @@
 .product-bar{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:8px}.product-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .product-inline-form{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px 8px;margin:16px 0}.product-inline-form>label{color:var(--muted);font-size:12px}
 .product-device-character{height:160px;width:160px;background:#000;border-radius:8px;overflow:hidden;margin:0 auto 14px}.product-device-character>div,.product-device-character canvas{width:100%;height:100%}
-.product-link-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.product-link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .robot-trial-config{grid-template-columns:repeat(3,minmax(0,1fr))!important}.robot-trial-config label{min-width:0}.robot-trial-config label>.ant-btn{width:100%}
-@media(max-width:900px){.product-two-columns{grid-template-columns:1fr}.product-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.product-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.robot-trial-config{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-.device-mobile .product-two-columns{grid-template-columns:1fr}.device-mobile .product-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.device-mobile .product-filter-bar>.ant-select,.device-mobile .product-filter-bar>.ant-input{flex:1 1 140px;min-width:0}.device-mobile .product-filter-bar .ant-select{max-width:100%}.device-mobile .product-form-grid{grid-template-columns:1fr}.device-mobile .product-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.device-mobile .robot-trial-config{grid-template-columns:1fr 1fr!important}.device-mobile .robot-trial-config label{width:auto!important}.device-mobile .product-stats strong{font-size:18px}.device-mobile .product-owner{line-height:1.5}
+@media(max-width:900px){.product-two-columns{grid-template-columns:1fr}.product-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.robot-trial-config{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.device-mobile .product-two-columns{grid-template-columns:1fr}.device-mobile .product-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.device-mobile .product-filter-bar>.ant-select,.device-mobile .product-filter-bar>.ant-input{flex:1 1 140px;min-width:0}.device-mobile .product-filter-bar .ant-select{max-width:100%}.device-mobile .product-form-grid{grid-template-columns:1fr}.device-mobile .device-mobile .robot-trial-config{grid-template-columns:1fr 1fr!important}.device-mobile .robot-trial-config label{width:auto!important}.device-mobile .product-stats strong{font-size:18px}.device-mobile .product-owner{line-height:1.5}
 /* Antd 由 table-content 处理横向滚动，避免旧外层规则引入 1px 高差的常驻竖条。 */
 .product-table .ant-table{overflow:visible}
 .product-workbench-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -41,3 +41,10 @@
 
 .buddy-shell .knowledge-documents-mobile .empty-area{padding:16px 0}
 .buddy-shell .knowledge-documents-mobile .ant-empty-image{height:40px;margin-bottom:8px}
+
+.product-two-columns:is(.general-settings,.system-info){align-items:stretch}
+.buddy-shell:is(.device-mobile,.device-tablet) .system-brand-section .ant-card-head-wrapper{padding-block:4px}
+.general-settings .notification-options{margin-block-start:12px}
+.general-settings .setting-row{flex-wrap:wrap}
+.general-settings .setting-row>.ant-btn-link{max-width:100%}
+.general-settings .setting-row>.ant-btn-link>span:first-child{overflow:hidden;text-overflow:ellipsis}

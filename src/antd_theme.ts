@@ -54,7 +54,7 @@ export function systemThemeConfig(settings:SystemThemeSettings,mode:'light'|'dar
 /** 只调整屏幕实际文字的可读性，持久化仍保留用户选择的原始HEX。 */
 function readableText(color:string,bg:string):string{
  if(contrastRatio(color,bg)>=4.5)return color;
- const end=contrastRatio('#111111',bg)>contrastRatio('#ffffff',bg)?'#111111':'#ffffff';
+ const end=contrastRatio('#000000',bg)>contrastRatio('#ffffff',bg)?'#000000':'#ffffff';
  for(let i=1;i<=100;i++){const value=mixThemeColor(color,end,i/100);if(contrastRatio(value,bg)>=4.5)return value;}return end;
 }
 function shadowValue(value:Exclude<NonNullable<ThemeAppearance['shadow']>,'default'>,mode:'light'|'dark'):string{
@@ -88,14 +88,22 @@ export function navigationThemeConfig(c:SystemThemeColors,mode:'light'|'dark',de
   itemHeight:device==='desktop'?control+6:control,itemBorderRadius:appearance?.border_radius??7,itemMarginBlock:2,itemMarginInline:0,itemPaddingInline:9,groupTitleFontSize:10,groupTitleLineHeight:'18px',iconSize:device==='tablet'&&sidebar?17:15,iconMarginInlineEnd:8,collapsedIconSize:24,collapsedWidth:40
  }}};
 }
+/** 手动边框优先。自动边框按主题线色与主色混合，预览和实际面板使用同一个值。 */
+export function themePanelBorder(colors:SystemThemeColors,override?:string):string{
+ return override??mixThemeColor(colors.line,colors.primary,.26);
+}
 /** 旧 CSS 变量仅作为 Token 的适配出口，不接触机器人资产或持久化。 */
-export function themeVariablesFromToken(t:GlobalToken,palette:SystemThemeColors,appearance?:ThemeAppearance):Record<string,string>{
- return {...systemThemeVariables(colorsFromToken(t,palette)),
-  '--surface-2':t.colorFillAlter,'--soft':t.colorPrimaryBg,'--focus':t.colorPrimaryBorder,'--border-hover':t.colorPrimaryHover,
+export function themeVariablesFromToken(t:GlobalToken,palette:SystemThemeColors,appearance?:ThemeAppearance,mode:'light'|'dark'='light'):Record<string,string>{
+ const colors=colorsFromToken(t,palette);
+ return {...systemThemeVariables(colors),
+  '--panel-border':themePanelBorder(colors,appearance?.colors?.[mode]?.border),'--highlight':t.colorWhite,'--shade':t.colorBgMask,
+  '--surface-2':t.colorFillAlter,'--soft':t.colorPrimaryBg,'--on-soft':readableText(t.colorPrimary,t.colorPrimaryBg),'--focus':t.colorPrimaryBorder,'--border-hover':t.colorPrimaryHover,
   '--text-disabled':t.colorTextDisabled,'--line-secondary':t.colorBorderSecondary,'--popup-surface':t.colorBgElevated,
   '--status-success':t.colorSuccess,'--status-warning':t.colorWarning,'--status-error':t.colorError,
   '--console-font-family':t.fontFamily,'--console-code-font-family':t.fontFamilyCode,'--console-font-size':t.fontSize+'px','--console-line-height':String(appearance?.line_height??t.lineHeight),'--console-radius':t.borderRadius+'px','--console-card-radius':t.borderRadiusLG+'px','--console-line-width':t.lineWidth+'px','--console-line-style':t.lineType,'--console-card-padding':t.paddingLG+'px','--console-table-padding':t.paddingSM+'px','--console-card-shadow':t.boxShadowTertiary,'--heading':t.colorTextHeading,
   '--sidebar-divider':'color-mix(in srgb, var(--sidebar-ink) 12%, transparent)','--console-control-height':t.controlHeight+'px','--console-control-height-sm':t.controlHeightSM+'px',
+  '--motion-feedback':t.motion?t.motionDurationFast:'0s','--motion-enter':t.motion?t.motionDurationMid:'0s','--motion-reveal':t.motion?t.motionDurationSlow:'0s',
+  '--motion-ease-out':t.motionEaseOut,'--motion-ease-in-out':t.motionEaseInOut,
   '--sidebar-motion':t.motion?t.motionDurationMid:'0s','--sidebar-ease':t.motionEaseInOut
  };
 }

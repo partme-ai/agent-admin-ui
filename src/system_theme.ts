@@ -19,7 +19,7 @@ export const systemThemeKey='tinybot.system-theme.v1';
 export type SystemThemePreset={id:string;name:string;description:string;color_id:string;family:string;sidebar_style:SystemThemeCustom['sidebar_style'];color_family?:ColorFamily;palette?:SystemThemeCustom;source?:{label:string;url:string;colors:string[];likes?:number;observed_at?:string;adaptation:string}};
 const legacySystemThemes=[
  {id:'jilan',name:'霁蓝',description:'澄澈蓝意，沉静有序',color_id:'traditional742-695',family:'山水青蓝',sidebar_style:'dark'},
- {id:'default',name:'TinyBot 经典',description:'薄荷映白，清爽如初',color_id:'',family:'经典风格',sidebar_style:'tinted'},
+ {id:'default',name:'Agent Admin 经典',description:'薄荷映白，清爽如初',color_id:'',family:'经典风格',sidebar_style:'tinted'},
  {id:'guanlv',name:'官绿',description:'草木青绿，柔和舒展',color_id:'traditional742-652',family:'草木青绿',sidebar_style:'tinted'},
  {id:'zhusha',name:'朱砂',description:'朱红点睛，暖白留境',color_id:'traditional742-607',family:'东方暖色',sidebar_style:'light'},
  {id:'yuebai',name:'月白',description:'淡雅素净，青灰相映',color_id:'traditional742-424',family:'清雅素色',sidebar_style:'tinted'},
@@ -49,6 +49,10 @@ export const interfaceSystemThemes:SystemThemePreset[]=interfaceRecipes.map(r=>(
 export const systemThemes:SystemThemePreset[]=[...legacySystemThemes,...legacyCombinationData.filter(t=>!legacySystemThemes.some(old=>old.id===t.id)).map(mapCombination),...recommendedSystemThemes.filter(t=>!legacySystemThemes.some(old=>old.id===t.id)),...interfaceSystemThemes];
 export const classicSystemTheme=systemThemes.find(t=>t.id==='default')!;
 export function defaultSystemTheme():SystemThemeSettings{return {schema_version:1,preset_id:'jilan',mode:'light'};}
+export function systemThemeName(settings:SystemThemeSettings,t:(key:string)=>string):string{
+ if(settings.preset_id==='custom')return settings.custom?.name||t('我的主题');
+ return t(systemThemes.find(theme=>theme.id===settings.preset_id)?.name||'霁蓝');
+}
 export function resolveSystemMode(mode:SystemThemeMode,systemDark:boolean):'light'|'dark'{return mode==='system'?(systemDark?'dark':'light'):mode;}
 const hexPattern=/^#[\da-f]{6}$/i;
 const channels=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));

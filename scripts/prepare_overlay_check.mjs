@@ -5,8 +5,7 @@ const cases=[
  ['全局搜索','system/info',[S('[aria-label="全局搜索"]')]],
  ['通知待办','system/info',[S('[aria-label="通知"]')]],
  ['个人信息','system/info',[S('[aria-label="账户菜单"]'),S('.account-menu-identity')]],
- ['配置确认','devices/b1',[B('继承智能体配置')]],
- ['标识编辑','system/info',[B('编辑标识')]],
+ ['标识编辑','system/settings?item=general',[B('编辑标识')]],
  ['系统用户','system/users',[B('新建用户')]],
  ['系统角色','system/roles',[B('新建角色')]],
  ['数据字典','system/settings?item=dictionary',[B('添加字典项')]],
@@ -25,7 +24,6 @@ const cases=[
  ['技能详情','agents/skills',[B('查看')]],
  ['MCP连接','agents/connections',[B('添加连接')]],
  ['角色试聊','agents/a1/edit',[B('模拟试聊')]],
- ['绑定设备','agents/a1/edit',[B('绑定设备')]],
  ['Prompt结构','agents/a1/edit',[T('角色提示词'),B('结构示例')]],
  ['Prompt模板','agents/a1/edit',[T('角色提示词'),B('我的模板')]],
  ['保存Prompt模板','agents/a1/edit',[T('角色提示词'),B('存为模板')]],
@@ -33,10 +31,7 @@ const cases=[
  ['角色事件钩子','agents/a1/edit',[T('命令与钩子'),B('添加钩子')]],
  ['市场角色详情','agents/templates',[B('查看角色')]],
  ['试聊参数','chat',[B('VAD、上下文与语音参数')]],
- ['机器人形象','chat',[S('[aria-label="选择机器人形象"]')]],
  ['音色库','chat',[S('[aria-label="选择音色"]')]],
- ['设备配置','devices/b1',[B('编辑配置')]],
- ['设备形象','devices/b1',[B('形象与表情')]],
  ['固件编辑','firmware',[B('添加固件')]],
  ['创建声音','voices',[B('创建声音')]],
  ['声纹登记','voices/speakers',[B('登记成员')]],
@@ -74,9 +69,9 @@ async function run(){if(location.port==='5177'){status.textContent='请在独立
  report.configurationUnchanged=saved===storage();if(!report.configurationUnchanged)report.failures.push({name:'配置一致性',issues:['独立站点配置发生变化，需核实']});window.overlayCheckReport=report;status.textContent='检查结束：'+report.results.length+' 项 / '+report.failures.length+' 项待核对';output.textContent=report.failures.length?JSON.stringify(report.failures.map(({device,name,type,title,issues})=>({device,name,type,title,issues})),null,2):'全部通过：标题区、正文表单外框、底栏左右16px；底栏不覆盖正文，长内容可滚到底部；配置未变。';document.querySelector('#download').disabled=false;
  for(const {frame}of frames)await ready(frame,'/w/demo/system/info');
  }catch(e){status.textContent='检查中断：'+e.message;output.textContent=e.stack;}}
-document.querySelector('#run').onclick=run;document.querySelector('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='tinybot-overlay-check-20261112-final.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+document.querySelector('#run').onclick=run;document.querySelector('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='agent-admin-overlay-check.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 `;
 await mkdir('dist/checks',{recursive:true});
 await writeFile('dist/checks/overlays.js',code.replace('CASES',JSON.stringify(cases)));
-await writeFile('dist/checks/overlays.html','<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>TinyBot 三端浮层检查</title><style>body{margin:16px;font:14px system-ui;background:#f4f6f8;color:#17242e}h1{font-size:20px}button{padding:7px 14px;margin-right:8px}#status{font-weight:600;margin:12px 0}#output{white-space:pre-wrap;max-height:240px;overflow:auto;background:white;padding:12px;border:1px solid #dae0e5}#previews{display:flex;align-items:flex-start;gap:16px}section h2{font-size:14px}iframe{display:block;border:0;transform:scale(.5);transform-origin:top left}.screen{overflow:hidden;border:1px solid #ccd4db}</style><h1>TinyBot 三端浮层检查</h1><button id="run">开始检查弹窗与抽屉</button><button id="download" disabled>下载检查报告</button><div id="status">独立端口，只打开、滚动和关闭浮层，不点保存或开启媒体设备。</div><pre id="output">尚未开始</pre><div id="previews"></div><script src="./overlays.js"></script></html>');
+await writeFile('dist/checks/overlays.html','<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>Agent Admin UI 浮层检查</title><style>body{margin:16px;font:14px system-ui;background:#f4f6f8;color:#17242e}h1{font-size:20px}button{padding:7px 14px;margin-right:8px}#status{font-weight:600;margin:12px 0}#output{white-space:pre-wrap;max-height:240px;overflow:auto;background:white;padding:12px;border:1px solid #dae0e5}#previews{display:flex;align-items:flex-start;gap:16px}section h2{font-size:14px}iframe{display:block;border:0;transform:scale(.5);transform-origin:top left}.screen{overflow:hidden;border:1px solid #ccd4db}</style><h1>Agent Admin UI 浮层检查</h1><button id="run">开始检查弹窗与抽屉</button><button id="download" disabled>下载检查报告</button><div id="status">独立端口，只打开、滚动和关闭浮层，不点保存或开启媒体设备。</div><pre id="output">尚未开始</pre><div id="previews"></div><script src="./overlays.js"></script></html>');
 console.log('Prepared dist/checks/overlays.html');

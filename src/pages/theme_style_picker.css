@@ -11,34 +11,35 @@
 .sample-main{position:relative;flex:1;display:flex;flex-direction:column;gap:5px;padding:7px;min-width:0}
 .sample-main b{height:4px;width:44%;background:var(--text);border-radius:2px}
 .sample-main>span{display:flex;gap:3px;height:15px}
-.sample-main i,.sample-main svg{flex:1;background:var(--surface);border-radius:3px;border:1px solid var(--line);min-width:0}
+.sample-main i,.sample-main svg{flex:1;background:var(--surface);border-radius:3px;border:1px solid var(--panel-border);min-width:0}
 .sample-main svg{width:100%;min-height:0;padding:3px}
 .sample-main i{display:flex;align-items:center;padding-inline:3px;gap:10%}
-.sample-main i:nth-child(2){color:var(--status-success)}
-.sample-main i:nth-child(3){color:var(--status-warning)}
+.sample-main i:nth-child(2){color:var(--chart-2)}
+.sample-main i:nth-child(3){color:var(--chart-3)}
 .sample-main i::before,.sample-main i::after{content:'';background:currentColor;border-radius:1px}
 .sample-main i::before{width:5px;height:5px}
 .sample-main i::after{width:40%;height:2px;opacity:.65}
 .style-swatch[data-sample=minimal] .sample-main i{background:color-mix(in srgb,currentColor 9%,var(--surface))}
-.style-swatch[data-sample=frosted]{
-  --glint:color-mix(in srgb,white 72%,transparent);
-  background:radial-gradient(ellipse at 42% 95%,var(--status-warning),transparent 57%),
-    radial-gradient(ellipse at 95% 0%,var(--accent),transparent 68%),
-    color-mix(in srgb,var(--status-success) 45%,var(--surface));
+.style-swatch[data-sample=frosted] .sample-main {
+  background:var(--glass-focus);
 }
-.style-swatch[data-sample=frosted] .sample-rail{background:color-mix(in srgb,var(--sidebar-surface) 68%,transparent);box-shadow:inset -1px 0 var(--glint)}
-.style-swatch[data-sample=frosted] .sample-main :is(i,svg){
-  border-radius:5px;box-shadow:inset 0 1px var(--glint),0 2px 4px #0001;
-  background:color-mix(in srgb,var(--surface) 62%,transparent);border-color:var(--glint)
+.style-swatch[data-sample=frosted] .sample-main::before {
+  content:"";position:absolute;inset:15% -20% 16% 18%;
+  border-radius:85% 25% 70% 40%;transform:rotate(-18deg);
+  background:linear-gradient(135deg,var(--glass-tint),var(--accent));opacity:.85;
 }
-/* 矩阵缩略图展示暗色终端，实际界面的明暗由用户设置决定。 */
-.style-swatch[data-sample=tech]{
-  color:color-mix(in srgb,var(--status-success) 40%,#6affbe);
+.style-swatch[data-sample=frosted] .sample-main :is(span,svg) {position:relative}
+.style-swatch[data-sample=frosted] .sample-main :is(i,svg) {
+  border-color:var(--glass-glint);border-radius:4px;
+  background:var(--glass-layer),var(--glass-face);
+  box-shadow:var(--glass-lip),var(--glass-shadow);
+}
+.style-swatch[data-sample=tech] {
   background:linear-gradient(currentColor,currentColor) left 21% top / 1px 100% no-repeat,
-    repeating-linear-gradient(90deg,transparent 0 7px,#89ffc811 7px 8px),
-    color-mix(in srgb,var(--accent) 13%,#06130f);
+    repeating-linear-gradient(90deg,transparent 0 7px,var(--scan) 7px 8px),
+    var(--bg);
 }
-.style-swatch[data-sample=tech] .sample-rail{background:#0003}
-.style-swatch[data-sample=tech] .sample-rail i{background:currentColor;border-radius:0}
-.style-swatch[data-sample=tech] .sample-main :is(i,svg){color:inherit;background:#57ffac10;border-color:currentColor;border-radius:0}
-.style-swatch[data-sample=tech] .sample-main b{background:repeating-linear-gradient(110deg,currentColor 0 3px,transparent 3px 5px)}
+.style-swatch[data-sample=tech] .sample-rail i {border-radius:0}
+.style-swatch[data-sample=tech] .sample-main :is(i,svg) {background:var(--scan);border-radius:0}
+.style-swatch[data-sample=tech] .sample-main b {background:var(--signal)}
+.style-swatch[data-sample=tech] .sample-main svg {filter:drop-shadow(0 0 3px var(--pulse))}

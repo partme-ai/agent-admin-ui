@@ -2,7 +2,7 @@
 .buddy-shell.glass-console {
   --admin-panel: var(--surface);
   --admin-field: var(--surface);
-  --admin-edge: var(--line);
+  --admin-edge: var(--panel-border, var(--line));
   --admin-secondary: color-mix(in srgb, var(--text) 78%, var(--surface));
   --admin-rim: color-mix(in srgb, var(--heading) 7%, transparent);
   --admin-blur: none;
@@ -49,7 +49,7 @@
   .ant-input-affix-wrapper-outlined, .ant-input-number-outlined
 ):not(:disabled, [class*="-disabled"], [class*="-status-"]) {
   background-color: var(--admin-field);
-  border-color: var(--admin-edge);
+  border-color: var(--line);
 }
 
 /* 玻璃底色保持稳定；正常焦点只改变原边线，状态色仍由组件负责。 */
