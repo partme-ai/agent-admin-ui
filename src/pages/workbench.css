@@ -16,7 +16,7 @@
   background:var(--admin-panel);box-shadow:var(--panel-finish);backdrop-filter:var(--admin-blur);
 }
 :root[data-console-style=tech] .glass-console .workbench-intro{
-  box-shadow:inset 2px 0 var(--accent),var(--panel-finish);
+  box-shadow:inset 2px 0 var(--matrix),var(--panel-finish);
   background:linear-gradient(110deg,var(--admin-panel) 42%,color-mix(in srgb,var(--accent) 12%,var(--admin-panel)));
 }
 :root[data-console-style=tech] .buddy-shell .workbench-intro .page-header h1:before{display:none}
@@ -83,7 +83,7 @@
   }
   .workbench-intro [data-scene=landscape] .telemetry{
     background:color-mix(in srgb,var(--surface) 59%,transparent);
-    box-shadow:inset 0 1px var(--keyline);backdrop-filter:blur(8px)
+    box-shadow:inset 0 1px var(--keyline)
   }
   .workbench-intro .workbench-scene .pod{right:150px;width:30%}
 }
@@ -91,17 +91,18 @@
 .telemetry .agent-summary{width:100%}
 .telemetry :is(strong,small){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 智能体、底座与读数共用坐标。风格只替换背景和底座的绘制方式。 */
-.workbench-intro [data-scene=outline]{--land:var(--accent)}
-.workbench-intro [data-scene=outline] .terrain{opacity:.55}
-.workbench-intro [data-scene=outline] .sun{background:var(--soft);border:1px solid var(--divider);box-shadow:none}
+.workbench-intro [data-scene=outline]{--land:color-mix(in srgb,var(--accent) 72%,var(--jade))}
+.workbench-intro [data-scene=outline] .sun{background:var(--sun);box-shadow:none}
 .workbench-intro [data-scene=outline] .pad{background:var(--surface);box-shadow:0 2px var(--soft);border-color:var(--divider)}
 .workbench-intro [data-scene=outline] .pad:before{display:none}
-.workbench-intro [data-scene=radar]{--land:var(--accent)}
+.workbench-intro [data-scene=radar]{--land:var(--matrix);color:var(--matrix)}
+.workbench-intro [data-scene=radar] .traces{opacity:.65}
+.workbench-intro [data-scene=radar] .code-stream{writing-mode:vertical-rl;text-orientation:upright;font:12px ui-monospace,monospace;fill:currentColor;stroke:none}
+:root[data-console-style=tech] .home-workbench .overview-tile{--tone:var(--matrix)}
 .workbench-scene[data-scene=radar]:before,.workbench-scene .traces{content:'';position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(90deg,transparent,black 50%,transparent 93%)}
 .workbench-scene[data-scene=radar]:before{background:linear-gradient(var(--scan) 1px,transparent 1px),linear-gradient(90deg,var(--scan) 1px,transparent 1px);background-size:21px 21px}
-.workbench-scene .traces{opacity:.35}
 .workbench-intro [data-scene=radar] .pad{
-  background:var(--scan);box-shadow:0 0 0 5px var(--scan),inset 0 0 12px var(--accent);
+  background:var(--scan);box-shadow:0 0 0 5px var(--scan),inset 0 0 12px var(--matrix);
 }
 .workbench-intro [data-scene=radar] .pad:before{inset:-48% -5%}
 .workbench-intro [data-scene=radar] .telemetry{border-color:var(--trace)}
@@ -137,9 +138,12 @@
 @container(max-width:162px){
  .buddy-shell .home-workbench .overview-tile strong small{flex-basis:100%;margin-inline-start:0}
 }
-:root[data-console-style=frosted] .home-workbench .overview-tile:nth-child(2){--tone:var(--jade)}
-:root[data-console-style=frosted] .home-workbench .overview-tile:nth-child(3){--tone:var(--ochre)}
-:root[data-console-style=frosted] .home-workbench .overview-tile:nth-child(4){--tone:var(--plum)}
+:root:is([data-console-style=minimal],[data-console-style=frosted]) .home-workbench .overview-tile:nth-child(2){--tone:var(--jade)}
+:root:is([data-console-style=minimal],[data-console-style=frosted]) .home-workbench .overview-tile:nth-child(3){--tone:var(--ochre)}
+:root:is([data-console-style=minimal],[data-console-style=frosted]) .home-workbench .overview-tile:nth-child(4){--tone:var(--plum)}
+:root[data-console-style=minimal] .buddy-shell .home-workbench .overview-tile{
+ background-image:linear-gradient(110deg,color-mix(in srgb,var(--tone) 8%,transparent),transparent 78%);
+}
 :root[data-console-style=frosted] .buddy-shell .home-workbench .overview-tile{background-image:linear-gradient(115deg,transparent 48%,color-mix(in srgb,var(--tone) 6%,transparent))}
 :root[data-console-style=tech] .buddy-shell .page-content .home-workbench .overview-tile{
  background-image:var(--signal),linear-gradient(115deg,transparent 56%,var(--scan));
@@ -153,7 +157,7 @@
 .buddy-shell .home-workbench :is(.card-bottom,.section-heading,.ant-card-extra) .ant-btn-text{color:var(--accent)}
 @media(prefers-reduced-transparency:reduce){
  @container(min-width:901px){
-  .workbench-intro [data-scene=landscape] .telemetry{backdrop-filter:none;background:var(--surface)}
+  .workbench-intro [data-scene=landscape] .telemetry{background:var(--surface)}
  }
 }
 

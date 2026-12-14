@@ -28,8 +28,6 @@ const entries=[
  ['compare.html','compare','Agent Admin UI · 四端交互预览','',''],
 ];
 for(const [file,entry,title,prefix,host] of entries){
- // 四端独立入口及兼容入口都按同一个相对地址加载风格缩略图。
- if(entry==='main')await cp('public/images/tinybot-pi-rover.png',`dist/${file.replace('index.html','')}images/tinybot-pi-rover.png`);
  if(file.includes('/'))await mkdir(`dist/${file.split('/')[0]}`,{recursive:true});
  const startup=entry==='main'?' data-console-booting':'';
  const startupStyle=entry==='main'?`<style>

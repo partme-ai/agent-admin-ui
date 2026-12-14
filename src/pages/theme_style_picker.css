@@ -1,21 +1,44 @@
 .theme-style-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:0 0 14px;font-size:12px}
 .theme-style-row .console-style-options{flex:1 1 340px;max-width:456px}
-.console-style-options .qtheme-tile{height:68px;--sample-highlight:color-mix(in srgb,var(--surface) 80%,transparent)}
-.style-swatch{display:flex;position:absolute;inset:0;overflow:hidden;border-radius:5px;background:var(--bg);color:var(--accent)}
-.sample-rail{display:grid;align-content:start;gap:5px;width:22%;padding:7px 4px;background:var(--sidebar-surface)}
+.console-style-options .qtheme-tile{height:68px}
+.style-swatch{
+  display:flex;position:absolute;inset:0;overflow:hidden;border-radius:5px;
+  background:var(--bg);color:var(--accent);
+}
+.sample-rail{display:grid;align-content:start;gap:5px;width:21%;padding:7px 4px;background:var(--sidebar-surface)}
 .sample-rail i{height:3px;width:86%;border-radius:3px;background:var(--sidebar-ink);opacity:.55}
 .sample-rail i:first-child{width:8px;height:8px;background:var(--sidebar-accent);opacity:1}
 .sample-main{position:relative;flex:1;display:flex;flex-direction:column;gap:5px;padding:7px;min-width:0}
 .sample-main b{height:4px;width:44%;background:var(--text);border-radius:2px}
-.sample-main>span{display:flex;gap:3px;height:14px}
-.sample-main i,.sample-main svg{flex:1;background:var(--surface);border-radius:2px;border:1px solid var(--line);min-width:0}
+.sample-main>span{display:flex;gap:3px;height:15px}
+.sample-main i,.sample-main svg{flex:1;background:var(--surface);border-radius:3px;border:1px solid var(--line);min-width:0}
 .sample-main svg{width:100%;min-height:0;padding:3px}
-.style-swatch[data-sample=frosted]{background:radial-gradient(circle at 40% 80%,var(--status-warning),transparent 55%),radial-gradient(circle at 88% 30%,var(--status-success),transparent 55%),var(--soft)}
-.style-swatch[data-sample=frosted] .sample-rail{background:color-mix(in srgb,var(--sidebar-surface) 82%,transparent)}
-.style-swatch[data-sample=frosted] .sample-main i,.style-swatch[data-sample=frosted] svg{border-radius:5px;box-shadow:inset 1px 1px var(--sample-highlight);background:color-mix(in srgb,var(--surface) 56%,transparent);border-color:var(--sample-highlight)}
-.style-swatch[data-sample=tech]{background:radial-gradient(circle,var(--line) 1px,transparent 1px) 0 0/6px 6px,var(--bg)}
-.style-swatch[data-sample=tech] .sample-main i,.style-swatch[data-sample=tech] svg{background:var(--soft);border-color:color-mix(in srgb,var(--accent) 50%,transparent);border-radius:0;box-shadow:inset 2px 0 var(--accent)}
-.style-swatch[data-sample=tech] .sample-main b{background:repeating-linear-gradient(110deg,var(--accent) 0 3px,transparent 3px 5px)}
-
-.sample-main img{position:absolute;inset-inline-end:3%;top:1%;height:40%;width:40%;object-fit:contain}
-.style-swatch:has(img) .sample-main>span{width:48%}
+.sample-main i{display:flex;align-items:center;padding-inline:3px;gap:10%}
+.sample-main i:nth-child(2){color:var(--status-success)}
+.sample-main i:nth-child(3){color:var(--status-warning)}
+.sample-main i::before,.sample-main i::after{content:'';background:currentColor;border-radius:1px}
+.sample-main i::before{width:5px;height:5px}
+.sample-main i::after{width:40%;height:2px;opacity:.65}
+.style-swatch[data-sample=minimal] .sample-main i{background:color-mix(in srgb,currentColor 9%,var(--surface))}
+.style-swatch[data-sample=frosted]{
+  --glint:color-mix(in srgb,white 72%,transparent);
+  background:radial-gradient(ellipse at 42% 95%,var(--status-warning),transparent 57%),
+    radial-gradient(ellipse at 95% 0%,var(--accent),transparent 68%),
+    color-mix(in srgb,var(--status-success) 45%,var(--surface));
+}
+.style-swatch[data-sample=frosted] .sample-rail{background:color-mix(in srgb,var(--sidebar-surface) 68%,transparent);box-shadow:inset -1px 0 var(--glint)}
+.style-swatch[data-sample=frosted] .sample-main :is(i,svg){
+  border-radius:5px;box-shadow:inset 0 1px var(--glint),0 2px 4px #0001;
+  background:color-mix(in srgb,var(--surface) 62%,transparent);border-color:var(--glint)
+}
+/* 矩阵缩略图展示暗色终端，实际界面的明暗由用户设置决定。 */
+.style-swatch[data-sample=tech]{
+  color:color-mix(in srgb,var(--status-success) 40%,#6affbe);
+  background:linear-gradient(currentColor,currentColor) left 21% top / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 7px,#89ffc811 7px 8px),
+    color-mix(in srgb,var(--accent) 13%,#06130f);
+}
+.style-swatch[data-sample=tech] .sample-rail{background:#0003}
+.style-swatch[data-sample=tech] .sample-rail i{background:currentColor;border-radius:0}
+.style-swatch[data-sample=tech] .sample-main :is(i,svg){color:inherit;background:#57ffac10;border-color:currentColor;border-radius:0}
+.style-swatch[data-sample=tech] .sample-main b{background:repeating-linear-gradient(110deg,currentColor 0 3px,transparent 3px 5px)}

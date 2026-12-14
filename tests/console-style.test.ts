@@ -47,12 +47,12 @@ test('深色青瓷区分正文和主色，仍保留指定的文字颜色',()=>{
  assert.equal(manual.colorText,'#FDFDFD');
 });
 
-test('三风格都保留图文设备展台，只区分装饰与图表，缺省为极简专业',()=>{
+test('三种风格保留图文展台与图表类型，缺省为经典多彩',()=>{
  assert.equal(defaultConsoleStyle,'minimal');
  assert.deepEqual(consoleStyles.map(s=>[s.id,s.label,s.scene,s.chart]),[
-  ['minimal','极简专业','outline','curve'],
-  ['frosted','毛玻璃','landscape','curve'],
-  ['tech','科技极客','radar','bars']
+  ['minimal','经典多彩','outline','curve'],
+  ['frosted','磨砂玻璃','landscape','curve'],
+  ['tech','数字矩阵','radar','bars']
  ]);
 });
 

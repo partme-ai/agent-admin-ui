@@ -12,6 +12,12 @@ export function AgentBadge({icon,illustrated,color}:{icon:string;illustrated:boo
 
 function Circuit(){
  return <svg viewBox="0 0 620 134" className="traces" fill="none" stroke="currentColor" aria-hidden="true">
+   <g className="code-stream">
+    {Array.from({length:30},(_,i)=><text key={i} x={i*14} y={-32+(i*31)%88}
+      opacity={.36+(i%4)*.17}>
+      {['01A110','10010110','0F13','1100101','100E0'][i%5]}
+    </text>)}
+   </g>
    {[0,1,2,3,4].map(i=><g key={i} transform={`translate(${i*14},${-i*8})`}>
     <path d="M0 130H150l55-55h144l60-60h160"/><circle cx="205" cy="75" r="2.6"/>
    </g>)}

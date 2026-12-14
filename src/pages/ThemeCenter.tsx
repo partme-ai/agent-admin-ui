@@ -20,7 +20,7 @@ const copy=(value:SystemThemeSettings)=>parseSystemTheme(JSON.stringify(value));
 function themeName(value:SystemThemeSettings){return value.preset_id==='custom'?value.custom?.name||'我的主题':systemThemes.find(t=>t.id===value.preset_id)?.name||'霁蓝';}
 export function ThemeCenter(){
  const c=useConsole(),[draft,setDraft]=useState(()=>copy(c.savedSystemTheme)),[live,setLive]=useState(true),[customOpen,setCustomOpen]=useState(false),[error,setError]=useState(''),[colorLibrary,setColorLibrary]=useState('all'),[family,setFamily]=useState<ColorFamily|'all'>('all'),[collection,setCollection]=useState<'interface'|'previous'>('interface'),[filterTarget,setFilterTarget]=useState<ThemeFilterTarget>('primary');
- const tr=(value:string)=>isEnglish(c.store.preferences.language,navigator.language)?({'风格':'Style','毛玻璃':'Frosted Glass','融合版':'Fusion','极简专业':'Minimal','科技极客':'Tech Geek','应用并查看工作台':'Apply and view workspace','查看工作台':'View workspace','快捷设置':'Quick settings','快捷设置 自定义主题':'Quick settings custom theme','应用主题后可加入快捷设置':'Apply the theme before adding it to Quick settings'} as Record<string,string>)[value]||value:value;
+ const tr=(value:string)=>isEnglish(c.store.preferences.language,navigator.language)?({'风格':'Style','磨砂玻璃':'Frosted Glass','经典多彩':'Classic','数字矩阵':'Digital Matrix','应用并查看工作台':'Apply and view workspace','查看工作台':'View workspace','快捷设置':'Quick settings','快捷设置 自定义主题':'Quick settings custom theme','应用主题后可加入快捷设置':'Apply the theme before adding it to Quick settings'} as Record<string,string>)[value]||value:value;
  const beforeCustomize=useRef<SystemThemeSettings|null>(null);
  const clear=c.clearSystemThemePreview,preview=c.previewSystemTheme;
  useEffect(()=>()=>clear(),[clear]);
