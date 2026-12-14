@@ -81,7 +81,7 @@ export function buildSystemTheme(settings:SystemThemeSettings,mode:'light'|'dark
  if(reference)return {...reference.modes[mode]};
  const style=custom?.sidebar_style||systemThemes.find(t=>t.id===settings.preset_id)!.sidebar_style;
  const backgroundSeed=custom?.background||anchor,sidebarSeed=custom?.sidebar||anchor;
- const lightBackground=custom?.background||mixThemeColor('#f9fafb',anchor,.035);
+ const lightBackground=custom?.background||'#f8f9fb';
  const bg=dark?mixThemeColor('#14171b',backgroundSeed,.045):luminance(lightBackground)<.65?mixThemeColor(lightBackground,'#ffffff',.92):lightBackground;
  const surface=dark?mixThemeColor('#22262b',backgroundSeed,.045):mixThemeColor('#ffffff',backgroundSeed,.008);
  const surface2=dark?mixThemeColor(surface,'#ffffff',.045):mixThemeColor(surface,anchor,.055);

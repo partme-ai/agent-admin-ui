@@ -1,4 +1,4 @@
-/* 从 TinyBot 的交互调整提取纯色反馈；不叠加透明面板或模糊材质。 */
+/* 控件反馈与焦点沿用当前主题。 */
 .buddy-shell{
   --interaction-panel-hover:color-mix(in srgb,var(--surface) 94%,var(--accent));
   --interaction-edge-hover:var(--border-hover);
